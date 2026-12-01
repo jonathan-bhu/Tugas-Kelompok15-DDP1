@@ -1,6 +1,15 @@
 import json
 import streamlit as st
 import streamlit.components.v1 as components
+from datetime import datetime
+from zoneinfo import ZoneInfo
+import json
+import streamlit as st
+import streamlit.components.v1 as components
+
+wib_now = datetime.now(ZoneInfo("Asia/Jakarta"))
+wib_day = wib_now.strftime("%a")        # contoh: Tue
+wib_time = wib_now.strftime("%H:%M")    # contoh: 18:11
 
 # ================= 1. PAGE CONFIG =================
 st.set_page_config(
@@ -1441,7 +1450,7 @@ with h_status:
     else:
         st.markdown(f"""
 <div class="live-pill">
-<span class="live-dot"></span>{total_available:02d} Spots Open Now
+<span class="live-dot"></span>{wib_day} · {wib_time} WIB · {total_available:02d} Open
 </div>
 """, unsafe_allow_html=True)
 
@@ -1896,12 +1905,12 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
       <div class="scrub-left">
         <div class="scrub-meta">
           <div class="scrub-kicker">Campus Timeline</div>
-          <div class="scrub-clock" id="scrubClock">15:15 WIB · NOW</div>
+          <div class="scrub-clock" id="scrubClock">{wib_time} WIB · NOW</div>
         </div>
         <div class="scrub-slider-wrap">
           <input type="range" min="0" max="4" value="2" step="1" class="time-range" id="timeSlider" oninput="onSlideTime(this.value)">
           <div class="scrub-ticks">
-            <span>09:00</span><span>12:00</span><span style="color:#5CE1FF;font-weight:700;">15:15 Now</span><span>16:15</span><span>17:30</span>
+            <span>09:00</span><span>12:00</span><span id="nowTick" style="color:#5CE1FF;font-weight:700;">{wib_time} Now</span><span>16:15</span><span>17:30</span>
           </div>
         </div>
       </div>
@@ -1974,7 +1983,22 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
 </div>
 
 <script>
-  const TIME_LABELS = ['09:00 WIB · MORNING', '12:00 WIB · LUNCH PEAK', '15:15 WIB · NOW', '16:15 WIB · IN 1 HR', '17:30 WIB · EVENING'];
+  function getLiveWIB() {{
+  return new Intl.DateTimeFormat('en-GB', {{
+    timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false
+  }}).format(new Date());
+}}
+
+const TIME_LABELS = ['09:00 WIB · MORNING', '12:00 WIB · LUNCH PEAK', `${{getLiveWIB()}} WIB · NOW`, '16:15 WIB · IN 1 HR', '17:30 WIB · EVENING'];
+
+// Auto-update menit di slot NOW tiap 15 detik tanpa reload halaman
+setInterval(() => {{
+  const live = getLiveWIB();
+  TIME_LABELS[2] = `${{live}} WIB · NOW`;
+  const tick = document.getElementById('nowTick');
+  if (tick) tick.textContent = `${{live}} Now`;
+  if (curSlot === 2) document.getElementById('scrubClock').textContent = TIME_LABELS[2];
+}}, 15000);
   const NOW_SYNCED = {now_synced_json};
 
   const TIMELINE = [
