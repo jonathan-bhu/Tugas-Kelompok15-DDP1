@@ -1,5 +1,5 @@
 # Tugas-Kelompok-DDP1
-# *NAMA APLIKASI*
+# *SpaceChill*
 
 Aplikasi web berbasis Python untuk memantau ketersediaan ruang kelas kosong, meja Kantin Pacil, dan Student Lounge di Fasilkom UI menggunakan pendekatan *hybrid* (jadwal otomatis, *crowdsourcing*, dan simulasi AI deteksi keramaian).
 
