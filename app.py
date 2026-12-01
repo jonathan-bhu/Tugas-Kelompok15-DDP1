@@ -1,41 +1,52 @@
-import json
-import streamlit as st
-import streamlit.components.v1 as components
-from datetime import datetime
-from zoneinfo import ZoneInfo
-import json
-import streamlit as st
-import streamlit.components.v1 as components
+# ==============================================================================
+# IMPORT LIBRARY (Mengambil alat-alat bawaan Python & Streamlit yang dibutuhkan)
+# ==============================================================================
+import json                                  # Mengubah data Python (list/dict) ke JSON agar bisa dibaca JavaScript
+from datetime import datetime                # Mengambil tanggal dan jam saat ini
+from zoneinfo import ZoneInfo                # Mengatur zona waktu khusus ke WIB (Asia/Jakarta)
+import streamlit as st                       # Library utama untuk membangun web Streamlit
+import streamlit.components.v1 as components # Menanamkan komponen HTML/CSS/JS interaktif 60fps di dalam Streamlit
 
+# Mengambil waktu saat ini khusus zona waktu WIB (Asia/Jakarta)
 wib_now = datetime.now(ZoneInfo("Asia/Jakarta"))
-wib_day = wib_now.strftime("%a")        # contoh: Tue
-wib_time = wib_now.strftime("%H:%M")    # contoh: 18:11
+wib_day = wib_now.strftime("%a")             # Format hari singkat, contoh: "Tue"
+wib_time = wib_now.strftime("%H:%M")         # Format jam & menit 24 jam, contoh: "20:05"
 
-# ================= 1. PAGE CONFIG =================
+# ==============================================================================
+# 1. PAGE CONFIG (Pengaturan dasar tab browser & layout halaman web)
+# ==============================================================================
 st.set_page_config(
-    page_title="SpaceChill — Fasilkom UI Campus Companion",
-    page_icon="◼",
-    layout="wide",
-    initial_sidebar_state="collapsed"
+    page_title="SpaceChill — Fasilkom UI Campus Companion", # Judul di tab browser
+    page_icon="◼",                                          # Ikon kecil di tab browser
+    layout="wide",                                          # Lebar layar penuh
+    initial_sidebar_state="collapsed"                       # Sembunyikan sidebar bawaan Streamlit
 )
-
-# ================= 2. UI STATE & MOCK DATA (SEMENTARA) =================
+# ==============================================================================
+# 2. UI STATE & MOCK DATA (Memori sementara web & data contoh ruangan/kantin)
+# ==============================================================================
 # [INTEGRASI TIM]: Nanti bagian mock data ini disambungkan ke database.py & vision.py
-if "page" not in st.session_state:
-    st.session_state.page = "OVERVIEW"
-if "pinned_rooms" not in st.session_state:
-    st.session_state.pinned_rooms = ["A6.01"]
-if "spotlight_input" not in st.session_state:
-    st.session_state.spotlight_input = ""
-if "ai_target_area" not in st.session_state:
-    st.session_state.ai_target_area = "KANTIN PACIL"
-if "notif_seq" not in st.session_state:
-    st.session_state.notif_seq = 0
-if "active_notif" not in st.session_state:
-    st.session_state.active_notif = None
-if "last_undo" not in st.session_state:
-    st.session_state.last_undo = None
+# st.session_state dipakai agar data/pilihan user TIDAK reset tiap kali klik tombol
 
+if "page" not in st.session_state:
+    st.session_state.page = "OVERVIEW"             # Halaman aktif saat ini
+if "pinned_rooms" not in st.session_state:
+    st.session_state.pinned_rooms = ["A6.01"]      # Daftar kode ruangan yang di-pin (★)
+if "spotlight_input" not in st.session_state:
+    st.session_state.spotlight_input = ""          # Teks pencarian di Spotlight Directory
+if "ai_target_area" not in st.session_state:
+    st.session_state.ai_target_area = "KANTIN PACIL" # Target kamera di halaman AI Vision
+if "notif_seq" not in st.session_state:
+    st.session_state.notif_seq = 0                 # Nomor urut animasi Dynamic Island
+if "active_notif" not in st.session_state:
+    st.session_state.active_notif = None           # Isi notifikasi yang sedang muncul
+if "last_undo" not in st.session_state:
+    st.session_state.last_undo = None              # Riwayat perubahan terakhir untuk tombol Undo
+if "trans_seq" not in st.session_state:
+    st.session_state.trans_seq = 0                 # Nomor urut animasi transisi pindah halaman
+if "active_trans" not in st.session_state:
+    st.session_state.active_trans = None           # Teks & mood Chilly saat transisi pindah tab
+
+# Data sementara (mock) untuk daftar ruang kelas & lab Fasilkom UI
 if "mock_rooms" not in st.session_state:
     st.session_state.mock_rooms = {
         "A6.01": {
@@ -82,6 +93,7 @@ if "mock_rooms" not in st.session_state:
         },
     }
 
+# Data sementara (mock) untuk area publik + counter reaksi Gen-Z
 if "mock_public" not in st.session_state:
     st.session_state.mock_public = {
         "KANTIN PACIL": {
@@ -93,6 +105,7 @@ if "mock_public" not in st.session_state:
             "updated": "2m ago",
             "hourly": [("09h", 28), ("11h", 65), ("12h", 94), ("14h", 56), ("16h", 48), ("17h", 25)],
             "now_slot": "16h",
+            "reactions": {"worth": 18, "ac": 6, "skip": 3},
             "pings": [
                 ("2m ago", "Tagged Short Queue · West wing tables open"),
                 ("11m ago", "Crowd eased down to 56% after lunch rush"),
@@ -107,6 +120,7 @@ if "mock_public" not in st.session_state:
             "updated": "6m ago",
             "hourly": [("09h", 35), ("11h", 72), ("12h", 80), ("14h", 88), ("16h", 92), ("17h", 58)],
             "now_slot": "16h",
+            "reactions": {"worth": 5, "ac": 24, "skip": 14},
             "pings": [
                 ("6m ago", "Reported Full · Several DDP1 groups working"),
                 ("18m ago", "Tagged Cold AC · Center power strips full"),
@@ -114,6 +128,11 @@ if "mock_public" not in st.session_state:
         }
     }
 
+# ==============================================================================
+# FUNGSI BANTUAN (HELPER FUNCTIONS) UNTUK INTERAKSI, MASKOT CHILLY & TRANSISI
+# ==============================================================================
+
+# Memunculkan notifikasi gaya Apple Dynamic Island di tengah atas layar
 def push_notif(title: str, subtitle: str, tone: str = "cyan", icon: str = "check"):
     st.session_state.notif_seq += 1
     st.session_state.active_notif = {
@@ -124,16 +143,30 @@ def push_notif(title: str, subtitle: str, tone: str = "cyan", icon: str = "check
         "icon": icon,
     }
 
+# Pindah halaman sekaligus memicu animasi transisi maskot Chilly (Splash Transition)
 def set_page(target: str):
+    if target != st.session_state.page:
+        trans_meta = {
+            "OVERVIEW": ("Welcome back to SpaceChill HQ", "cool"),
+            "DIRECTORY": ("Scanning Gedung Baru & Lama floors...", "scan"),
+            "PUBLIC AREAS": ("Peeking at Kantin Pacil & Lounge vibes...", "chill"),
+            "AI VISION": ("Booting YOLOv8 cyber optics...", "scan"),
+        }
+        msg, mood = trans_meta.get(target, ("Taking you there...", "chill"))
+        st.session_state.trans_seq += 1
+        st.session_state.active_trans = {"seq": st.session_state.trans_seq, "msg": msg, "mood": mood}
     st.session_state.page = target
 
+# Mengisi kolom pencarian Spotlight secara otomatis saat chip Quick-Jump diklik
 def set_search_query(val: str):
     st.session_state.spotlight_input = val
 
+# Mengganti target kamera di halaman AI Vision sekaligus memunculkan notifikasi
 def set_ai_target(area: str):
     st.session_state.ai_target_area = area
     push_notif(f"Camera Switched · {area.title()}", "AI Vision feed locked to selected zone", tone="cyan", icon="radar")
 
+# Menambah atau menghapus ruangan dari daftar Pin Favorit (★)
 def toggle_pin(code: str):
     if code in st.session_state.pinned_rooms:
         st.session_state.pinned_rooms.remove(code)
@@ -142,6 +175,12 @@ def toggle_pin(code: str):
         st.session_state.pinned_rooms.insert(0, code)
         push_notif(f"{code} Pinned to Top", "Quick access saved in Directory", tone="cyan", icon="star")
 
+# Menambah suara reaksi cepat Gen-Z di halaman Public Areas (Worth it / Cold AC / Skip)
+def react_public(area_name: str, react_key: str, label: str):
+    st.session_state.mock_public[area_name]["reactions"][react_key] += 1
+    push_notif(f"{label} · {area_name.title()}", "Your vibe vote was added live", tone="cyan", icon="check")
+
+# Membatalkan perubahan status ruangan terakhir (fitur tombol Undo di kanan atas)
 def undo_last_change():
     undo = st.session_state.last_undo
     if not undo:
@@ -154,6 +193,30 @@ def undo_last_change():
     st.session_state.last_undo = None
     push_notif(f"Reverted · {code}", f"Restored back to {prev_status.title()}", tone="cyan", icon="undo")
 
+# Menggambar SVG pixel-art maskot Chilly dengan berbagai ekspresi (chill, cool, scan, sweat, panic, confused)
+def render_chilly_svg(mood: str = "chill", size: int = 44) -> str:
+    body_color = "#35C9E8"
+    ant_color = "#C43249"
+    face = '<rect x="5" y="6" width="2" height="2" fill="#FFFFFF"/><rect x="9" y="6" width="2" height="2" fill="#FFFFFF"/><rect x="7" y="9" width="2" height="1" fill="#5CE1FF"/>'
+    if mood == "cool":
+        face = '<rect x="4" y="6" width="8" height="2" fill="#5CE1FF"/><rect x="5" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="9" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="6" y="9" width="4" height="1" fill="#30D158"/>'
+    elif mood == "scan":
+        face = '<rect x="4" y="6" width="8" height="2" fill="#0EA5E9"/><rect x="5" y="6" width="6" height="1" fill="#E0F2FE"/><rect x="6" y="9" width="4" height="1" fill="#5CE1FF"/>'
+    elif mood == "sweat":
+        body_color = "#FFB340"
+        face = '<rect x="5" y="6" width="2" height="2" fill="#FFFFFF"/><rect x="9" y="6" width="2" height="2" fill="#FFFFFF"/><rect x="6" y="9" width="4" height="1" fill="#FFB340"/><rect x="13" y="4" width="1" height="2" fill="#5CE1FF"/>'
+    elif mood == "panic":
+        body_color = "#FF453A"
+        ant_color = "#FF9F0A"
+        face = '<rect x="5" y="6" width="2" height="2" fill="#FF6B81"/><rect x="9" y="6" width="2" height="2" fill="#FF6B81"/><rect x="6" y="9" width="4" height="1" fill="#FFFFFF"/><rect x="13" y="3" width="1" height="3" fill="#FF453A"/>'
+    elif mood == "confused":
+        body_color = "#94A3B8"
+        face = '<rect x="5" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="9" y="7" width="2" height="1" fill="#FFFFFF"/><rect x="7" y="9" width="2" height="1" fill="#FFB340"/>'
+    return f'<svg width="{size}" height="{size}" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="7" y="1" width="2" height="2" fill="{ant_color}"/><rect x="2" y="4" width="12" height="8" fill="{body_color}"/><rect x="3" y="3" width="10" height="1" fill="{body_color}"/><rect x="3" y="12" width="10" height="1" fill="{body_color}"/><rect x="3" y="5" width="10" height="6" fill="#060910"/>{face}<rect x="5" y="13" width="2" height="1" fill="#1E3A8A"/><rect x="9" y="13" width="2" height="1" fill="#1E3A8A"/></svg>'
+
+
+
+# Membuat lencana (badge) tipe ruangan lengkap dengan warna dan ikon SVG-nya
 def render_room_type_badge(room_type: str) -> str:
     rt = room_type.lower()
     if "lab" in rt:
@@ -167,6 +230,9 @@ def render_room_type_badge(room_type: str) -> str:
         svg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10"/><path d="M9 16v4"/><path d="M15 16v4"/></svg>'
     return f'<span class="type-pill" style="color:{color}; background:{bg}; border-color:{border};">{svg}{room_type}</span>'
 
+# ==============================================================================
+# PERHITUNGAN STATISTIK & SINKRONISASI DATA KE HOMEPAGE
+# ==============================================================================
 ruang_kelas = st.session_state.mock_rooms
 area_umum = st.session_state.mock_public
 
@@ -190,7 +256,7 @@ active_nav_key = {
 
 active_ai_zone_key = "zone_kantin" if st.session_state.ai_target_area == "KANTIN PACIL" else "zone_lounge"
 
-# Build synced NOW payload for Homepage Interactive Deck
+# Mengonversi 1 data ruangan Python ke format dictionary untuk Command Deck & Playground (JS)
 def _room_now_item(code, label_name, vibes, default_tag):
     r = ruang_kelas[code]
     is_free = (r["status"] == "AVAILABLE")
@@ -208,6 +274,7 @@ def _room_now_item(code, label_name, vibes, default_tag):
         "desc": f"{r['free_until']} · {r['source']}.",
     }
 
+# Mengonversi 1 data area publik Python ke format dictionary untuk Command Deck & Playground (JS)
 def _pub_now_item(key_name, short_id, display_name, vibes):
     p = area_umum[key_name]
     st_val = p["status"]
@@ -239,9 +306,12 @@ now_synced_items = [
 ]
 now_synced_json = json.dumps(now_synced_items)
 
-# ================= 3. APPLE-GRADE OBSIDIAN TECH CSS =================
+# ==============================================================================
+# 3. CUSTOM CSS (Desain Apple Obsidian Tech + Font SF Pro + Animasi Splash)
+# ==============================================================================
 st.markdown(f"""
 <style>
+/* Variabel warna, font Apple (SF Pro), dan animasi membal (spring) */
 :root {{
     --obsidian: #060910;
     --surface: rgba(20, 25, 38, 0.78);
@@ -260,6 +330,7 @@ st.markdown(f"""
     --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }}
 
+/* Sembunyikan menu bawaan Streamlit */
 [data-testid="stSidebar"], [data-testid="collapsedControl"], #MainMenu, footer {{
     display: none !important;
 }}
@@ -267,10 +338,12 @@ header[data-testid="stHeader"] {{
     background: transparent !important;
     height: 0px !important;
 }}
+
+/* Kontainer utama halaman */
 .block-container {{
-    padding-top: 1.15rem !important;
+    padding-top: 1.05rem !important;
     padding-bottom: 3.5rem !important;
-    max-width: 1180px !important;
+    max-width: 1200px !important;
     animation: appleFadeUp 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }}
 @keyframes appleFadeUp {{
@@ -278,21 +351,32 @@ header[data-testid="stHeader"] {{
     to {{ opacity: 1; transform: translateY(0); }}
 }}
 
+/* Background gelap Obsidian + titik-titik techno dot-matrix tipis */
 .stApp {{
     background-color: var(--obsidian) !important;
     background-image:
         radial-gradient(ellipse 68% 42% at 50% -6%, rgba(40, 86, 166, 0.34) 0%, transparent 68%),
         radial-gradient(circle at 86% 24%, rgba(53, 201, 232, 0.1) 0%, transparent 40%),
-        radial-gradient(circle at 14% 72%, rgba(196, 50, 73, 0.06) 0%, transparent 42%) !important;
+        radial-gradient(circle at 14% 72%, rgba(196, 50, 73, 0.06) 0%, transparent 42%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 26px 26px !important;
     color: var(--ice) !important;
     font-family: var(--sf-text) !important;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
 }}
 
-/* Preserve Material Symbols icon font so upload/arrows never duplicate */
-.stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp input, .stApp button {{
-    font-family: var(--sf-text);
+/* Terapkan font Apple SF Pro ke SEMUA teks, sambil menjaga Material Symbols agar ikon upload tidak dobel */
+.stApp p, .stApp label, .stApp li, .stApp h1, .stApp h2, .stApp h3, .stApp input, .stApp button,
+.stApp div, .stApp span:not([data-testid="stIconMaterial"]):not(.material-symbols-rounded):not(.material-icons):not(.mono-code),
+[role="dialog"] p, [role="dialog"] label, [role="dialog"] li, [role="dialog"] h1, [role="dialog"] h2, [role="dialog"] h3, [role="dialog"] input, [role="dialog"] button,
+[role="dialog"] div, [role="dialog"] span:not([data-testid="stIconMaterial"]):not(.material-symbols-rounded):not(.material-icons):not(.mono-code) {{
+    font-family: var(--sf-text) !important;
+    letter-spacing: -0.012em;
+}}
+[role="dialog"] h1, [role="dialog"] h2, [role="dialog"] h3, [data-testid="stModalTitle"] {{
+    font-family: var(--sf-display) !important;
+    letter-spacing: -0.03em !important;
 }}
 .stApp p, .stApp label, .stApp li {{
     color: var(--ice);
@@ -301,7 +385,58 @@ header[data-testid="stHeader"] {{
     font-family: "Material Symbols Rounded", "Material Symbols Outlined", "Material Icons" !important;
 }}
 
-/* ================= APPLE DYNAMIC ISLAND NOTIFICATION ================= */
+/* ================= SPLASH TRANSITION OVERLAY SAAT PINDAH HALAMAN ================= */
+.trans-overlay {{
+    position: fixed;
+    inset: 0;
+    z-index: 999990;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: radial-gradient(circle at 50% 45%, rgba(27, 46, 86, 0.92) 0%, rgba(6, 9, 16, 0.96) 75%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    pointer-events: none;
+    animation: splashExit 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}}
+@keyframes splashExit {{
+    0%   {{ opacity: 1; transform: scale(1); }}
+    55%  {{ opacity: 1; transform: scale(1); }}
+    100% {{ opacity: 0; transform: scale(1.04); visibility: hidden; }}
+}}
+.trans-mascot {{
+    width: 82px;
+    height: 82px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, rgba(40, 86, 166, 0.45), rgba(8, 12, 22, 0.9));
+    border: 1px solid rgba(53, 201, 232, 0.55);
+    box-shadow: 0 0 38px rgba(53, 201, 232, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: mascotHop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) infinite alternate;
+}}
+@keyframes mascotHop {{
+    from {{ transform: translateY(0px) scale(1); }}
+    to   {{ transform: translateY(-9px) scale(1.06); }}
+}}
+.trans-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border-radius: 999px;
+    background: rgba(6, 9, 16, 0.92);
+    border: 1px solid rgba(53, 201, 232, 0.45);
+    color: #FFFFFF;
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}}
+
+/* ================= STYLE NOTIFIKASI APPLE DYNAMIC ISLAND ================= */
 .di-anchor {{
     position: fixed;
     top: 16px;
@@ -324,10 +459,7 @@ header[data-testid="stHeader"] {{
     backdrop-filter: blur(28px) saturate(190%);
     -webkit-backdrop-filter: blur(28px) saturate(190%);
     border: 1px solid rgba(255, 255, 255, 0.16);
-    box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        0 20px 50px rgba(0, 0, 0, 0.68),
-        0 0 28px rgba(53, 201, 232, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 20px 50px rgba(0, 0, 0, 0.68), 0 0 28px rgba(53, 201, 232, 0.18);
     animation: diMorph 4.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }}
 @keyframes diMorph {{
@@ -347,7 +479,7 @@ header[data-testid="stHeader"] {{
     flex-shrink: 0;
 }}
 .di-title {{
-    font-family: var(--sf-display);
+    font-family: var(--sf-display) !important;
     font-size: 0.88rem;
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -378,7 +510,7 @@ header[data-testid="stHeader"] {{
     height: 2px;
     width: 100%;
     background: linear-gradient(90deg, transparent 0%, #2856A6 20%, #35C9E8 72%, #C43249 86%, transparent 100%);
-    margin-bottom: 1.15rem;
+    margin-bottom: 1.1rem;
     opacity: 0.85;
 }}
 
@@ -386,32 +518,36 @@ header[data-testid="stHeader"] {{
 .brand-wrap {{
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 12px;
+    padding: 2px 0;
 }}
 .brand-squircle {{
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    background: linear-gradient(145deg, #2856A6 0%, #101A2F 100%);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 18px rgba(40, 86, 166, 0.35);
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(155deg, rgba(53, 201, 232, 0.22) 0%, rgba(27, 41, 64, 0.92) 55%, rgba(12, 18, 32, 0.98) 100%);
+    border: 1px solid rgba(92, 225, 255, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 8px 20px rgba(0, 0, 0, 0.42);
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }}
 .brand-title {{
-    font-family: var(--sf-display);
+    font-family: var(--sf-display) !important;
     font-weight: 700;
-    font-size: 1.18rem;
-    letter-spacing: -0.025em;
-    color: var(--ice);
-    line-height: 1.1;
+    font-size: 1.16rem;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
+    line-height: 1.15;
 }}
 .brand-meta {{
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 500;
-    color: var(--steel);
-    margin-top: 1px;
+    letter-spacing: 0.01em;
+    color: #7E8A9C;
+    margin-top: 3px;
+    line-height: 1.2;
 }}
 
 .live-pill {{
@@ -443,7 +579,7 @@ header[data-testid="stHeader"] {{
     50% {{ opacity: 0.45; transform: scale(0.84); }}
 }}
 
-/* ================= TACTILE APPLE-STYLE INTERACTIVE BUTTONS ================= */
+/* ================= STYLE TOMBOL-TOMBOL INTERAKTIF ================= */
 div[class*="st-key-nav_"] button {{
     position: relative !important;
     overflow: hidden !important;
@@ -477,7 +613,7 @@ div.st-key-{active_nav_key} button {{
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 22px rgba(40, 86, 166, 0.52) !important;
 }}
 
-/* Interactive Undo Pill Button */
+/* Tombol Undo di kanan atas */
 div.st-key-undo_last_btn button {{
     background: rgba(53, 201, 232, 0.14) !important;
     border: 1px solid rgba(53, 201, 232, 0.45) !important;
@@ -493,13 +629,9 @@ div.st-key-undo_last_btn button:hover {{
     background: rgba(53, 201, 232, 0.26) !important;
     color: #FFFFFF !important;
     transform: translateY(-2px) scale(1.03) !important;
-    box-shadow: 0 6px 18px rgba(53, 201, 232, 0.3) !important;
-}}
-div.st-key-undo_last_btn button:active {{
-    transform: scale(0.92) !important;
 }}
 
-/* Primary Glossy Tactile Pill Buttons */
+/* Tombol Utama berwarna biru glossy dengan kilau cahaya */
 div[class*="st-key-cta_primary"] button,
 div[class*="st-key-btn_"] button {{
     position: relative !important;
@@ -541,16 +673,13 @@ div[class*="st-key-btn_"] button:hover::after {{
 div[class*="st-key-cta_primary"] button:active,
 div[class*="st-key-btn_"] button:active {{
     transform: scale(0.94) translateY(1px) !important;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(53, 201, 232, 0.22) !important;
     transition-duration: 0.08s !important;
 }}
 
-/* Secondary Frosted Glass Capsule Buttons */
+/* Tombol Sekunder gaya kaca buram */
 div[class*="st-key-cta_secondary"] button,
 div[class*="st-key-det_"] button,
 div[class*="st-key-pin_"] button {{
-    position: relative !important;
-    overflow: hidden !important;
     background: rgba(255, 255, 255, 0.06) !important;
     backdrop-filter: blur(18px) !important;
     color: var(--ice) !important;
@@ -570,16 +699,31 @@ div[class*="st-key-pin_"] button:hover {{
     border-color: rgba(53, 201, 232, 0.55) !important;
     color: #FFFFFF !important;
     transform: translateY(-2px) scale(1.03) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px rgba(53, 201, 232, 0.22) !important;
-}}
-div[class*="st-key-cta_secondary"] button:active,
-div[class*="st-key-det_"] button:active,
-div[class*="st-key-pin_"] button:active {{
-    transform: scale(0.92) translateY(1px) !important;
-    transition-duration: 0.08s !important;
 }}
 
-/* Quick-Jump Interactive Search Suggestion Chips */
+/* Tombol Reaksi Cepat Gen-Z di halaman Public Areas */
+div[class*="st-key-react_"] button {{
+    background: rgba(255, 255, 255, 0.045) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 999px !important;
+    color: #CBD5E1 !important;
+    font-size: 0.75rem !important;
+    font-weight: 600 !important;
+    padding: 0.34rem 0.65rem !important;
+    width: 100% !important;
+    transition: transform 0.25s var(--spring), border-color 0.2s ease, background 0.2s ease !important;
+}}
+div[class*="st-key-react_"] button:hover {{
+    background: rgba(53, 201, 232, 0.16) !important;
+    border-color: rgba(53, 201, 232, 0.55) !important;
+    color: #FFFFFF !important;
+    transform: translateY(-2px) scale(1.04) !important;
+}}
+div[class*="st-key-react_"] button:active {{
+    transform: scale(0.91) !important;
+}}
+
+/* Tombol chip pintas (Quick-Jump) Spotlight */
 div[class*="st-key-qj_"] button {{
     background: rgba(53, 201, 232, 0.08) !important;
     border: 1px solid rgba(53, 201, 232, 0.26) !important;
@@ -589,7 +733,7 @@ div[class*="st-key-qj_"] button {{
     font-weight: 600 !important;
     padding: 0.28rem 0.65rem !important;
     width: 100% !important;
-    transition: transform 0.25s var(--spring), background 0.2s ease, color 0.2s ease, border-color 0.2s ease !important;
+    transition: transform 0.25s var(--spring), background 0.2s ease, color 0.2s ease !important;
 }}
 div[class*="st-key-qj_"] button:hover {{
     background: rgba(53, 201, 232, 0.22) !important;
@@ -597,11 +741,8 @@ div[class*="st-key-qj_"] button:hover {{
     color: #FFFFFF !important;
     transform: translateY(-2px) scale(1.04) !important;
 }}
-div[class*="st-key-qj_"] button:active {{
-    transform: scale(0.92) !important;
-}}
 
-/* Interactive Camera Zone Selector Cards (AI Vision) */
+/* Tombol pemilih kamera (AI Vision) */
 div[class*="st-key-zone_"] button {{
     background: rgba(20, 26, 40, 0.82) !important;
     border: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -611,17 +752,12 @@ div[class*="st-key-zone_"] button {{
     font-size: 0.86rem !important;
     padding: 0.82rem 1.1rem !important;
     width: 100% !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-    transition: transform 0.28s var(--spring), border-color 0.2s ease, background 0.2s ease, box-shadow 0.25s ease !important;
+    transition: transform 0.28s var(--spring), border-color 0.2s ease, background 0.2s ease !important;
 }}
 div[class*="st-key-zone_"] button:hover {{
     border-color: rgba(53, 201, 232, 0.5) !important;
-    background: rgba(27, 41, 64, 0.72) !important;
     color: #FFFFFF !important;
     transform: translateY(-2px) scale(1.015) !important;
-}}
-div[class*="st-key-zone_"] button:active {{
-    transform: scale(0.95) !important;
 }}
 div.st-key-{active_ai_zone_key} button {{
     background: linear-gradient(155deg, rgba(47, 124, 246, 0.36) 0%, rgba(27, 41, 64, 0.94) 100%) !important;
@@ -630,10 +766,8 @@ div.st-key-{active_ai_zone_key} button {{
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 22px rgba(53, 201, 232, 0.26) !important;
 }}
 
-/* Unified Glowing Blue Active State for st.pills */
-[data-testid="stButtonGroup"] {{
-    gap: 8px !important;
-}}
+/* Pil bawaan Streamlit (st.pills) jadi biru menyala saat aktif */
+[data-testid="stButtonGroup"] {{ gap: 8px !important; }}
 [data-testid="stButtonGroup"] button {{
     background: rgba(255, 255, 255, 0.05) !important;
     border: 1px solid rgba(255, 255, 255, 0.13) !important;
@@ -642,16 +776,12 @@ div.st-key-{active_ai_zone_key} button {{
     font-weight: 600 !important;
     font-size: 0.82rem !important;
     padding: 0.42rem 1rem !important;
-    transition: transform 0.28s var(--spring), background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.22s ease !important;
+    transition: transform 0.28s var(--spring), background 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
 }}
 [data-testid="stButtonGroup"] button:hover {{
     background: rgba(255, 255, 255, 0.11) !important;
     border-color: rgba(53, 201, 232, 0.5) !important;
     color: #FFFFFF !important;
-    transform: translateY(-1.5px) !important;
-}}
-[data-testid="stButtonGroup"] button:active {{
-    transform: scale(0.93) !important;
 }}
 [data-testid="stButtonGroup"] button[aria-pressed="true"],
 [data-testid="stButtonGroup"] button[aria-checked="true"],
@@ -663,113 +793,107 @@ div.st-key-{active_ai_zone_key} button {{
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.36), 0 0 18px rgba(47, 124, 246, 0.55) !important;
 }}
 
-/* ================= KILL DEFAULT RED FOCUS BORDER & BROWN INPUTS ================= */
-[data-testid="stTextInput"] [data-baseweb="input"] {{
-    background: linear-gradient(180deg, rgba(9, 14, 26, 0.92) 0%, rgba(14, 21, 36, 0.92) 100%) !important;
-    border: 1px solid rgba(53, 201, 232, 0.28) !important;
-    border-radius: 16px !important;
-    padding: 0.22rem 0.55rem !important;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45), 0 4px 16px rgba(0, 0, 0, 0.25) !important;
-    transition: border-color 0.22s ease, box-shadow 0.25s ease, transform 0.22s var(--spring) !important;
+/* Input teks Spotlight dengan pendaran cyan (hapus border merah default) */
+/* ================= APPLE LIQUID GLASS SEARCH BAR ================= */
+[data-testid="stTextInput"] [data-testid="stTextInputRootElement"] {{
+    position: relative !important;
+    min-height: 44px !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.025) 100%) !important;
+    backdrop-filter: blur(24px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(185%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    border-radius: 999px !important;
+    padding: 0.12rem 0.75rem 0.12rem 0.45rem !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+        0 8px 24px rgba(0, 0, 0, 0.34) !important;
+    transition: transform 0.3s var(--spring), border-color 0.24s ease, background 0.24s ease, box-shadow 0.28s ease !important;
 }}
-[data-testid="stTextInput"] [data-baseweb="input"]:hover {{
-    border-color: rgba(53, 201, 232, 0.58) !important;
-    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(40, 86, 166, 0.28) !important;
+
+/* Ikon kaca pembesar ala macOS Spotlight di kiri dalam search bar */
+[data-testid="stTextInput"] [data-testid="stTextInputRootElement"]::before {{
+    content: "";
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    background-repeat: no-repeat;
+    background-size: contain;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394A3B8' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 3;
+    transition: transform 0.28s var(--spring), filter 0.24s ease;
 }}
-[data-testid="stTextInput"] [data-baseweb="input"]:focus-within {{
-    border-color: #35C9E8 !important;
-    box-shadow: 0 0 0 3.5px rgba(53, 201, 232, 0.26), 0 12px 28px rgba(40, 86, 166, 0.36) !important;
-    transform: translateY(-1px) !important;
+
+/* Efek kaca lebih terang & terangkat halus saat mouse lewat (hover) */
+[data-testid="stTextInput"] [data-testid="stTextInputRootElement"]:hover {{
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.13) 0%, rgba(53, 201, 232, 0.08) 100%) !important;
+    border-color: rgba(92, 225, 255, 0.48) !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
+        0 12px 28px rgba(40, 86, 166, 0.3) !important;
 }}
+
+/* Efek fokus interaktif: pendaran cyan, ikon menyala, & sedikit membal */
+[data-testid="stTextInput"] [data-testid="stTextInputRootElement"]:focus-within {{
+    background: linear-gradient(135deg, rgba(24, 38, 66, 0.72) 0%, rgba(12, 20, 38, 0.86) 100%) !important;
+    border-color: #5CE1FF !important;
+    transform: translateY(-1.5px) scale(1.012) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        0 0 0 3.5px rgba(53, 201, 232, 0.24),
+        0 14px 32px rgba(40, 86, 166, 0.44) !important;
+}}
+[data-testid="stTextInput"] [data-testid="stTextInputRootElement"]:focus-within::before {{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235CE1FF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+    transform: translateY(-50%) scale(1.12);
+    filter: drop-shadow(0 0 6px rgba(92, 225, 255, 0.75));
+}}
+
+/* Bersihkan warna abu-abu/cokelat bawaan kotak dalam Streamlit */
+[data-testid="stTextInput"] [data-testid="stTextInputRootElement"] > div,
 [data-testid="stTextInput"] [data-baseweb="base-input"] {{
     background: transparent !important;
+    background-color: transparent !important;
     border: none !important;
     box-shadow: none !important;
 }}
 [data-testid="stTextInput"] input {{
     background: transparent !important;
+    background-color: transparent !important;
     color: #FFFFFF !important;
-    font-size: 0.95rem !important;
-    caret-color: #35C9E8 !important;
+    font-size: 0.92rem !important;
+    font-weight: 500 !important;
+    padding-left: 2.25rem !important;
+    caret-color: #5CE1FF !important;
 }}
 [data-testid="stTextInput"] input::placeholder {{
-    color: #7B899E !important;
+    color: rgba(168, 182, 202, 0.78) !important;
+    font-weight: 400 !important;
+}}
+/* Sembunyikan tulisan "Press Enter to apply" biar bersih */
+[data-testid="stTextInput"] [data-testid="InputInstructions"] {{
+    display: none !important;
 }}
 
-/* Override Default Red Slider Accent -> Apple Blue / Cyan */
+/* Slider AI Vision warna biru-cyan */
 [data-testid="stSlider"] [role="slider"] {{
-    background-color: #35C9E8 !important;
-    border: 2px solid #FFFFFF !important;
-    box-shadow: 0 0 12px rgba(53, 201, 232, 0.7) !important;
+    background-color: #35C9E8 !important; border: 2px solid #FFFFFF !important; box-shadow: 0 0 12px rgba(53, 201, 232, 0.7) !important;
 }}
 [data-testid="stSlider"] div[data-baseweb="slider"] > div > div > div:first-child {{
     background: linear-gradient(90deg, #2856A6, #35C9E8) !important;
 }}
 [data-testid="stSliderThumbValue"] {{
-    color: #5CE1FF !important;
-    font-family: var(--sf-mono) !important;
-    font-weight: 600 !important;
+    color: #5CE1FF !important; font-family: var(--sf-mono) !important; font-weight: 600 !important;
 }}
 
-/* Spotlight Header Inside Real Container */
-.spotlight-top {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.7rem;
-}}
-.spotlight-label {{
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    color: #FFFFFF;
-}}
-.match-badge {{
-    font-family: var(--sf-mono);
-    font-size: 0.7rem;
-    font-weight: 600;
-    color: #5CE1FF;
-    background: rgba(53, 201, 232, 0.12);
-    border: 1px solid rgba(53, 201, 232, 0.3);
-    border-radius: 999px;
-    padding: 2px 10px;
-    margin-left: 8px;
-}}
-
-/* Dimensional Room Type Pill Badge */
-.type-pill {{
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.73rem;
-    font-weight: 600;
-    letter-spacing: -0.005em;
-    padding: 0.24rem 0.68rem;
-    border-radius: 999px;
-    border: 1px solid transparent;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-    margin: 0.28rem 0 0.55rem 0;
-}}
-.mini-fac {{
-    display: inline-block;
-    font-size: 0.68rem;
-    font-weight: 500;
-    color: #9AA6B8;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 7px;
-    padding: 2px 7px;
-    margin-right: 4px;
-    margin-bottom: 4px;
-}}
-
-/* ================= EDITORIAL APPLE HERO WITH KINETIC ROTATING PHRASE ================= */
-.hero-center {{
-    text-align: center;
-    max-width: 1050px;
-    margin: 0.25rem auto 1.15rem auto;
+/* ================= SPLIT HERO HOMEPAGE (KIRI TEKS, KANAN PLAYGROUND) ================= */
+.hero-left-wrap {{
+    padding-top: 0.6rem;
 }}
 .companion-pill {{
     display: inline-flex;
@@ -781,40 +905,29 @@ div.st-key-{active_ai_zone_key} button {{
     backdrop-filter: blur(18px);
     border: 1px solid rgba(53, 201, 232, 0.28);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 8px 26px rgba(0, 0, 0, 0.4);
-    margin-bottom: 1rem;
+    margin-bottom: 1.05rem;
 }}
 .mini-mascot-badge {{
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
+    width: 26px; height: 26px; border-radius: 50%;
     background: linear-gradient(135deg, #1B2940, #2856A6);
     border: 1px solid rgba(53, 201, 232, 0.55);
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    display: flex; align-items: center; justify-content: center;
 }}
-.companion-text {{
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: #D5DCE6;
-}}
-.companion-text strong {{
-    color: var(--cyan);
-    font-weight: 600;
-}}
+.companion-text {{ font-size: 0.79rem; font-weight: 500; color: #D5DCE6; }}
+.companion-text strong {{ color: var(--cyan); font-weight: 600; }}
 
 .hero-title {{
-    font-family: var(--sf-display);
+    font-family: var(--sf-display) !important;
     font-weight: 700;
-    font-size: clamp(2.3rem, 4.6vw, 3.6rem);
+    font-size: clamp(2.35rem, 4vw, 3.4rem);
     letter-spacing: -0.042em;
-    line-height: 1.08;
+    line-height: 1.07;
     color: #FFFFFF;
     margin: 0;
 }}
 .rotate-slot {{
     display: inline-block;
-    height: 1.16em;
+    height: 1.15em;
     overflow: hidden;
     vertical-align: bottom;
 }}
@@ -824,8 +937,8 @@ div.st-key-{active_ai_zone_key} button {{
     animation: heroCycle 9s cubic-bezier(0.76, 0, 0.24, 1) infinite;
 }}
 .rotate-words span {{
-    height: 1.16em;
-    line-height: 1.12;
+    height: 1.15em;
+    line-height: 1.1;
     background: linear-gradient(90deg, #FFFFFF 0%, #7DD3FC 45%, #35C9E8 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -841,11 +954,10 @@ div.st-key-{active_ai_zone_key} button {{
     font-family: var(--sf-text) !important;
     font-size: 0.98rem;
     font-weight: 400;
-    line-height: 1.6;
+    line-height: 1.62;
     letter-spacing: -0.014em;
     color: var(--steel);
-    margin: 0.85rem auto 0 auto;
-    max-width: 100%;
+    margin: 0.95rem 0 1.2rem 0;
 }}
 .hero-sub strong {{
     font-family: var(--sf-display) !important;
@@ -854,333 +966,148 @@ div.st-key-{active_ai_zone_key} button {{
 }}
 .pillar-strip {{
     display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 1rem;
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 0.95rem;
 }}
 .pillar-chip {{
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 0.34rem 0.82rem;
+    gap: 5px;
+    padding: 0.28rem 0.64rem;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    font-size: 0.76rem;
+    font-size: 0.71rem;
     font-weight: 500;
     color: #CBD5E1;
+    white-space: nowrap;
 }}
 .pillar-num {{
-    font-family: var(--sf-mono);
-    font-size: 0.68rem;
+    font-family: var(--sf-mono) !important;
+    font-size: 0.67rem;
     font-weight: 700;
     color: #5CE1FF;
 }}
 
-.page-eyebrow {{
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--cyan);
-    margin-bottom: 0.35rem;
-}}
-.page-heading {{
-    font-family: var(--sf-display);
-    font-weight: 700;
-    font-size: clamp(2rem, 3.6vw, 2.85rem);
-    letter-spacing: -0.038em;
-    line-height: 1.08;
-    color: #FFFFFF;
-    margin: 0;
-}}
-.page-sub {{
-    font-size: 1rem;
-    color: var(--steel);
-    margin-top: 0.45rem;
-}}
-.section-label {{
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--steel);
-}}
-
-/* Apple Activity Ring KPI Cards */
-.kpi-card {{
-    background: linear-gradient(155deg, rgba(22, 28, 44, 0.88) 0%, rgba(12, 16, 28, 0.92) 100%);
-    backdrop-filter: blur(20px);
-    border: 1px solid var(--hairline);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 26px rgba(0, 0, 0, 0.28);
-    border-radius: 22px;
-    padding: 1.3rem 1.45rem;
-    display: flex;
-    justify-content: space-between;
+/* Header Chilly Reaction di Halaman Directory & Public Areas */
+.chilly-react-box {{
+    display: inline-flex;
     align-items: center;
-    gap: 14px;
-    transition: transform 0.3s var(--spring), border-color 0.2s ease, box-shadow 0.25s ease;
+    gap: 10px;
+    padding: 6px 14px 6px 8px;
+    border-radius: 999px;
+    background: rgba(6, 10, 18, 0.84);
+    border: 1px solid rgba(53, 201, 232, 0.3);
 }}
-.kpi-card:hover {{
-    transform: translateY(-5px) scale(1.015);
-    border-color: var(--hairline-hover);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 18px 36px rgba(40, 86, 166, 0.24);
-}}
-.kpi-label {{
-    font-size: 0.8rem;
+.chilly-react-txt {{
+    font-size: 0.76rem;
     font-weight: 600;
-    color: var(--steel);
-    margin-bottom: 0.35rem;
+    color: #E2E8F0;
 }}
-.kpi-value {{
-    font-family: var(--sf-display);
-    font-weight: 700;
-    font-size: 2.55rem;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    color: #FFFFFF;
-}}
-.kpi-meta {{
-    font-size: 0.8rem;
-    color: var(--steel);
-    margin-top: 0.45rem;
-}}
-.ring-box {{
-    position: relative;
-    width: 62px;
-    height: 62px;
-    flex-shrink: 0;
+.vibe-avatar-badge {{
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: rgba(6, 9, 16, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
-}}
-.ring-pct {{
-    position: absolute;
-    font-family: var(--sf-mono);
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #FFFFFF;
+    flex-shrink: 0;
 }}
 
-.dir-name {{
-    font-family: var(--sf-display);
-    font-weight: 600;
-    font-size: 1.15rem;
-    letter-spacing: -0.02em;
-    color: #FFFFFF;
+/* Spotlight, Badges, KPI, Popular Times, & Feed */
+.spotlight-top {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 0.15rem; }}
+.spotlight-top {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 0.15rem; }}
+
+/* Memperpendek tinggi & merapatkan jarak isi khusus di kotak Spotlight */
+.spotlight-top {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 0.55rem; }}
+
+[data-testid="stVerticalBlockBorderWrapper"]:has(.spotlight-top) {{
+    padding: 0.95rem 1.2rem !important;
+    border-radius: 18px !important;
 }}
-.dir-sub {{
-    font-size: 0.78rem;
-    color: var(--steel);
-    margin-top: 2px;
+[data-testid="stVerticalBlockBorderWrapper"]:has(.spotlight-top) [data-testid="stVerticalBlock"] {{
+    gap: 0.8rem !important;
 }}
-.mono-code {{
-    font-family: var(--sf-mono);
-    font-variant-numeric: tabular-nums;
+.spotlight-label {{ display: inline-flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; color: #FFFFFF; }}
+.match-badge {{
+    font-family: var(--sf-mono) !important; font-size: 0.68rem; font-weight: 600; color: #5CE1FF;
+    background: rgba(53, 201, 232, 0.12); border: 1px solid rgba(53, 201, 232, 0.3);
+    border-radius: 999px; padding: 2px 10px; margin-left: 6px;
+}}
+.type-pill {{
+    display: inline-flex; align-items: center; gap: 6px; font-size: 0.73rem; font-weight: 600;
+    padding: 0.24rem 0.68rem; border-radius: 999px; border: 1px solid transparent;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); margin: 0.28rem 0 0.55rem 0;
+}}
+.mini-fac {{
+    display: inline-block; font-size: 0.68rem; font-weight: 500; color: #9AA6B8;
+    background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 7px; padding: 2px 7px; margin-right: 4px; margin-bottom: 4px;
 }}
 
-.tag {{
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 0.28rem 0.74rem;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}}
-.tag-available {{
-    background: rgba(53, 201, 232, 0.14);
-    color: #5CE1FF;
-    border: 1px solid rgba(53, 201, 232, 0.35);
-}}
-.tag-moderate {{
-    background: rgba(255, 159, 10, 0.14);
-    color: #FFB340;
-    border: 1px solid rgba(255, 159, 10, 0.35);
-}}
-.tag-occupied {{
-    background: rgba(196, 50, 73, 0.18);
-    color: #FF6B81;
-    border: 1px solid rgba(196, 50, 73, 0.42);
-}}
-.pin-badge {{
-    font-size: 0.68rem;
-    font-weight: 600;
-    color: #FDE047;
-    background: rgba(250, 204, 21, 0.12);
-    border: 1px solid rgba(250, 204, 21, 0.35);
-    border-radius: 999px;
-    padding: 0.16rem 0.52rem;
-    margin-left: 6px;
-}}
+.page-eyebrow {{ font-size: 0.78rem; font-weight: 600; color: var(--cyan); margin-bottom: 0.35rem; }}
+.page-heading {{ font-family: var(--sf-display) !important; font-weight: 700; font-size: clamp(2rem, 3.6vw, 2.85rem); letter-spacing: -0.038em; line-height: 1.08; color: #FFFFFF; margin: 0; }}
+.page-sub {{ font-size: 1rem; color: var(--steel); margin-top: 0.45rem; }}
+.section-label {{ font-size: 0.78rem; font-weight: 600; color: var(--steel); }}
 
-/* Mini Floor Radar Strip */
+.kpi-card {{
+    background: linear-gradient(155deg, rgba(22, 28, 44, 0.88) 0%, rgba(12, 16, 28, 0.92) 100%);
+    backdrop-filter: blur(20px); border: 1px solid var(--hairline);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 12px 26px rgba(0, 0, 0, 0.28);
+    border-radius: 22px; padding: 1.3rem 1.45rem; display: flex; justify-content: space-between;
+    align-items: center; gap: 14px; transition: transform 0.3s var(--spring), border-color 0.2s ease;
+}}
+.kpi-card:hover {{ transform: translateY(-5px) scale(1.015); border-color: var(--hairline-hover); }}
+.kpi-label {{ font-size: 0.8rem; font-weight: 600; color: var(--steel); margin-bottom: 0.35rem; }}
+.kpi-value {{ font-family: var(--sf-display) !important; font-weight: 700; font-size: 2.55rem; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1; color: #FFFFFF; }}
+.kpi-meta {{ font-size: 0.8rem; color: var(--steel); margin-top: 0.45rem; }}
+.ring-box {{ position: relative; width: 62px; height: 62px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }}
+.ring-pct {{ position: absolute; font-family: var(--sf-mono) !important; font-size: 0.74rem; font-weight: 600; color: #FFFFFF; }}
+
+.dir-name {{ font-family: var(--sf-display) !important; font-weight: 600; font-size: 1.15rem; letter-spacing: -0.02em; color: #FFFFFF; }}
+.dir-sub {{ font-size: 0.78rem; color: var(--steel); margin-top: 2px; }}
+.mono-code {{ font-family: var(--sf-mono) !important; font-variant-numeric: tabular-nums; }}
+
+.tag {{ font-size: 0.72rem; font-weight: 600; padding: 0.28rem 0.74rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }}
+.tag-available {{ background: rgba(53, 201, 232, 0.14); color: #5CE1FF; border: 1px solid rgba(53, 201, 232, 0.35); }}
+.tag-moderate {{ background: rgba(255, 159, 10, 0.14); color: #FFB340; border: 1px solid rgba(255, 159, 10, 0.35); }}
+.tag-occupied {{ background: rgba(196, 50, 73, 0.18); color: #FF6B81; border: 1px solid rgba(196, 50, 73, 0.42); }}
+.pin-badge {{ font-size: 0.68rem; font-weight: 600; color: #FDE047; background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 999px; padding: 0.16rem 0.52rem; margin-left: 6px; }}
+
 .radar-strip {{
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    background: var(--surface);
-    backdrop-filter: blur(18px);
-    border: 1px solid var(--hairline);
-    border-radius: 18px;
-    padding: 0.85rem 1rem;
-    margin-bottom: 1.1rem;
+    display: flex; flex-wrap: wrap; gap: 8px; background: var(--surface);
+    backdrop-filter: blur(18px); border: 1px solid var(--hairline);
+    border-radius: 18px; padding: 0.85rem 1rem; margin-bottom: 1.1rem;
 }}
-.radar-pill {{
-    font-size: 0.76rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    padding: 0.36rem 0.78rem;
-    border-radius: 999px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}}
-.radar-free {{
-    background: rgba(53, 201, 232, 0.12);
-    border: 1px solid rgba(53, 201, 232, 0.32);
-    color: #5CE1FF;
-}}
-.radar-busy {{
-    background: rgba(196, 50, 73, 0.14);
-    border: 1px solid rgba(196, 50, 73, 0.32);
-    color: #FF6B81;
-}}
+.radar-pill {{ font-size: 0.76rem; font-weight: 600; font-variant-numeric: tabular-nums; padding: 0.36rem 0.78rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }}
+.radar-free {{ background: rgba(53, 201, 232, 0.12); border: 1px solid rgba(53, 201, 232, 0.32); color: #5CE1FF; }}
+.radar-busy {{ background: rgba(196, 50, 73, 0.14); border: 1px solid rgba(196, 50, 73, 0.32); color: #FF6B81; }}
 
-/* Popular Times Chart */
-.pop-panel {{
-    background: rgba(6, 9, 16, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 16px;
-    padding: 0.9rem 1rem 0.7rem 1rem;
-    margin: 0.95rem 0;
-}}
-.pop-header {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 0.75rem;
-}}
-.pop-title {{
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--steel);
-}}
-.pop-sub {{
-    font-size: 0.72rem;
-    color: #5CE1FF;
-    font-weight: 500;
-}}
-.pop-bars {{
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    align-items: end;
-    gap: 10px;
-    height: 82px;
-    padding-top: 10px;
-}}
-.pop-col {{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    height: 100%;
-    gap: 6px;
-}}
-.pop-bar {{
-    width: 22px;
-    border-radius: 8px 8px 4px 4px;
-}}
-.pop-lbl {{
-    font-size: 0.68rem;
-    font-variant-numeric: tabular-nums;
-    color: var(--steel);
-}}
-.pop-lbl-now {{
-    font-size: 0.68rem;
-    font-weight: 700;
-    color: #FFFFFF;
-}}
+.pop-panel {{ background: rgba(6, 9, 16, 0.62); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 16px; padding: 0.9rem 1rem 0.7rem 1rem; margin: 0.9rem 0; }}
+.pop-header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; }}
+.pop-title {{ font-size: 0.75rem; font-weight: 600; color: var(--steel); }}
+.pop-sub {{ font-size: 0.72rem; color: #5CE1FF; font-weight: 500; }}
+.pop-bars {{ display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; gap: 10px; height: 82px; padding-top: 10px; }}
+.pop-col {{ display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }}
+.pop-bar {{ width: 22px; border-radius: 8px 8px 4px 4px; }}
+.pop-lbl {{ font-size: 0.68rem; font-variant-numeric: tabular-nums; color: var(--steel); }}
+.pop-lbl-now {{ font-size: 0.68rem; font-weight: 700; color: #FFFFFF; }}
 
-/* Live Student Pings Activity Feed */
-.feed-box {{
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 14px;
-    padding: 0.75rem 0.9rem;
-    margin-bottom: 1rem;
-}}
-.feed-title {{
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--steel);
-    margin-bottom: 0.5rem;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}}
-.feed-item {{
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-    font-size: 0.8rem;
-    padding: 0.32rem 0;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-}}
-.feed-item:first-of-type {{
-    border-top: none;
-    padding-top: 0;
-}}
-.feed-time {{
-    font-family: var(--sf-mono);
-    font-size: 0.7rem;
-    color: #5CE1FF;
-    white-space: nowrap;
-}}
-.feed-msg {{
-    color: #D5DCE6;
-    line-height: 1.35;
-}}
+.feed-box {{ background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: 14px; padding: 0.75rem 0.9rem; margin-bottom: 0.85rem; }}
+.feed-title {{ font-size: 0.72rem; font-weight: 600; color: var(--steel); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 6px; }}
+.feed-item {{ display: flex; gap: 10px; align-items: baseline; font-size: 0.8rem; padding: 0.32rem 0; border-top: 1px solid rgba(255, 255, 255, 0.05); }}
+.feed-item:first-of-type {{ border-top: none; padding-top: 0; }}
+.feed-time {{ font-family: var(--sf-mono) !important; font-size: 0.7rem; color: #5CE1FF; white-space: nowrap; }}
+.feed-msg {{ color: #D5DCE6; line-height: 1.35; }}
 
-.vibe-chip {{
-    display: inline-block;
-    font-size: 0.73rem;
-    font-weight: 500;
-    color: #BAE6FD;
-    background: rgba(40, 86, 166, 0.24);
-    border: 1px solid rgba(53, 201, 232, 0.26);
-    border-radius: 999px;
-    padding: 0.22rem 0.68rem;
-    margin-right: 6px;
-    margin-bottom: 6px;
-}}
-
-.occ-hero {{
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    margin-top: 0.55rem;
-    margin-bottom: 0.45rem;
-}}
-.occ-big {{
-    font-family: var(--sf-display);
-    font-size: 2.35rem;
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    font-variant-numeric: tabular-nums;
-    line-height: 1;
-    color: #FFFFFF;
-}}
-.occ-track {{
-    width: 100%;
-    height: 7px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 999px;
-    overflow: hidden;
-    margin-bottom: 0.85rem;
-}}
-.occ-fill {{
-    height: 100%;
-    border-radius: 999px;
-}}
+.vibe-chip {{ display: inline-block; font-size: 0.73rem; font-weight: 500; color: #BAE6FD; background: rgba(40, 86, 166, 0.24); border: 1px solid rgba(53, 201, 232, 0.26); border-radius: 999px; padding: 0.22rem 0.68rem; margin-right: 6px; margin-bottom: 6px; }}
+.occ-hero {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 0.55rem; margin-bottom: 0.5rem; }}
+.occ-big {{ font-family: var(--sf-display) !important; font-size: 2.35rem; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; line-height: 1; color: #FFFFFF; }}
+.occ-track {{ width: 100%; height: 7px; background: rgba(255, 255, 255, 0.08); border-radius: 999px; overflow: hidden; margin-bottom: 0.85rem; }}
+.occ-fill {{ height: 100%; border-radius: 999px; }}
 
 [data-testid="stVerticalBlockBorderWrapper"] {{
     background: linear-gradient(160deg, rgba(22, 28, 44, 0.84) 0%, rgba(12, 16, 28, 0.88) 100%) !important;
@@ -1196,7 +1123,6 @@ div.st-key-{active_ai_zone_key} button {{
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 16px 34px rgba(0, 0, 0, 0.38) !important;
 }}
 
-/* Clean Frosted File Uploader Dropzone */
 [data-testid="stFileUploaderDropzone"] {{
     background-color: rgba(16, 22, 36, 0.82) !important;
     border: 1px dashed rgba(53, 201, 232, 0.42) !important;
@@ -1225,7 +1151,22 @@ div.st-key-{active_ai_zone_key} button {{
 </style>
 """, unsafe_allow_html=True)
 
-# ================= 4. RENDER APPLE DYNAMIC ISLAND NOTIFICATION =================
+# ==============================================================================
+# 4. RENDER SPLASH TRANSITION OVERLAY & APPLE DYNAMIC ISLAND NOTIFICATION
+# ==============================================================================
+
+# Menampilkan overlay singkat dengan maskot Chilly saat user baru saja pindah halaman
+if st.session_state.active_trans is not None:
+    tr = st.session_state.active_trans
+    st.markdown(f"""
+<div class="trans-overlay" data-tseq="{tr['seq']}">
+<div class="trans-mascot">{render_chilly_svg(tr['mood'], size=54)}</div>
+<div class="trans-pill"><span style="color:#5CE1FF;">▸</span> {tr['msg']}</div>
+</div>
+""", unsafe_allow_html=True)
+    st.session_state.active_trans = None
+
+# Menampilkan notifikasi kapsul Dynamic Island saat ada aksi (Pin, Update, Reaksi, Undo)
 if st.session_state.active_notif is not None:
     n = st.session_state.active_notif
     tone_styles = {
@@ -1259,7 +1200,9 @@ if st.session_state.active_notif is not None:
 """, unsafe_allow_html=True)
     st.session_state.active_notif = None
 
-# ================= 5. DIALOGS (ROOM INSPECTOR & CLEAN PUBLIC REPORT SHEET) =================
+# ==============================================================================
+# 5. POP-UP DIALOGS (Jendela detail ruangan & form lapor keramaian publik)
+# ==============================================================================
 @st.dialog("Room Details")
 def open_room_dialog(code: str):
     info = st.session_state.mock_rooms[code]
@@ -1391,7 +1334,9 @@ Tap the current crowd level and vibe tags below—takes 2 seconds.
         )
         st.rerun()
 
-# ================= 6. HELPER FOR APPLE ACTIVITY RING KPI =================
+# ==============================================================================
+# 6. HELPER KARTU KPI BERBENTUK CINCIN (APPLE ACTIVITY RING)
+# ==============================================================================
 def render_ring_kpi(label: str, count: int, total: int, subtitle: str, color: str):
     pct = int(round((count / max(1, total)) * 100))
     circ = 138.23
@@ -1413,22 +1358,16 @@ def render_ring_kpi(label: str, count: int, total: int, subtitle: str, color: st
 </div>
 """, unsafe_allow_html=True)
 
-# ================= 7. TOP APPLE GLASS NAVIGATION BAR =================
+# ==============================================================================
+# 7. TOP NAVIGATION BAR (Logo SpaceChill, 4 menu halaman, & Jam WIB / Undo)
+# ==============================================================================
 st.markdown('<div class="makara-bar"></div>', unsafe_allow_html=True)
 
 h_brand, h_nav1, h_nav2, h_nav3, h_nav4, h_status = st.columns([2.15, 0.95, 1.0, 1.2, 1.0, 1.9])
 with h_brand:
-    st.markdown("""
+    st.markdown(f"""
 <div class="brand-wrap">
-<div class="brand-squircle">
-<svg width="19" height="19" viewBox="0 0 16 16" shape-rendering="crispEdges">
-<rect x="3" y="4" width="10" height="7" fill="#35C9E8"/>
-<rect x="4" y="5" width="8" height="4" fill="#060910"/>
-<rect x="5" y="6" width="2" height="2" fill="#FFFFFF"/>
-<rect x="9" y="6" width="2" height="2" fill="#FFFFFF"/>
-<rect x="7" y="2" width="2" height="1" fill="#C43249"/>
-</svg>
-</div>
+<div class="brand-squircle">{render_chilly_svg("chill", size=19)}</div>
 <div>
 <div class="brand-title">SpaceChill</div>
 <div class="brand-meta">Fasilkom UI · Group 15</div>
@@ -1454,57 +1393,544 @@ with h_status:
 </div>
 """, unsafe_allow_html=True)
 
-st.markdown("<hr style='border:none; border-top:1px solid rgba(255,255,255,0.08); margin:0.95rem 0 1.4rem 0;'>", unsafe_allow_html=True)
+st.markdown("<hr style='border:none; border-top:1px solid rgba(255,255,255,0.08); margin:0.9rem 0 1.2rem 0;'>", unsafe_allow_html=True)
 
-# ================= PAGE 1: SIGNATURE INTERACTIVE HOMEPAGE =================
+# ==============================================================================
+# HALAMAN 1: OVERVIEW (Split Hero + Chilly Interactive Playground + Command Deck)
+# ==============================================================================
 if st.session_state.page == "OVERVIEW":
-    st.markdown(f"""
-<div class="hero-center">
+    kantin_occ = area_umum["KANTIN PACIL"]["occupancy"]
+    lounge_occ = area_umum["STUDENT LOUNGE"]["occupancy"]
+
+    # SPLIT HERO: Kiri berisi judul + deskripsi Gen-Z + CTA; Kanan berisi Chilly Playground interaktif
+    hero_left, hero_right = st.columns([0.96, 1.24], gap="large")
+
+    with hero_left:
+        st.markdown(f"""
+<div class="hero-left-wrap">
 <div class="companion-pill">
-<span class="mini-mascot-badge">
-<svg width="14" height="14" viewBox="0 0 16 16" shape-rendering="crispEdges">
-<rect x="3" y="4" width="10" height="7" fill="#35C9E8"/>
-<rect x="4" y="5" width="8" height="4" fill="#060910"/>
-<rect x="5" y="6" width="2" height="2" fill="#FFFFFF"/>
-<rect x="9" y="6" width="2" height="2" fill="#FFFFFF"/>
-</svg>
-</span>
-<span class="companion-text">Fasilkom UI Campus Radar · <strong>{cls_available} classrooms free</strong> & Kantin Pacil at {area_umum["KANTIN PACIL"]["occupancy"]}%</span>
+<span class="mini-mascot-badge">{render_chilly_svg("cool", size=16)}</span>
+<span class="companion-text">Fasilkom UI Radar · <strong>{cls_available} rooms free</strong> · Kantin {kantin_occ}%</span>
 </div>
 <h1 class="hero-title">
-Know where to
+Find your spot to<br>
 <span class="rotate-slot">
 <span class="rotate-words">
-<span>study in peace</span>
+<span>lock in at Pacil</span>
 <span>grab lunch fast</span>
-<span>chill at Pacil</span>
+<span>chill in peace</span>
 </span>
 </span><br>
-before you walk.
+in real time.
 </h1>
 <div class="hero-sub">
-Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
-<strong>SpaceChill</strong> uses SLCM schedules, student pings, and AI cams to spill where the open spots at Fasilkom actually are.
-</div>
-<div class="pillar-strip">
-<span class="pillar-chip"><span class="pillar-num">01</span> SLCM Empty Classrooms</span>
-<span class="pillar-chip"><span class="pillar-num">02</span> Kantin & Lounge Crowd Tracker</span>
-<span class="pillar-chip"><span class="pillar-num">03</span> YOLOv8 AI Vision Detection</span>
+<span style="color:#E2E8F0; font-weight:500;">Gatekeeping empty rooms? Not on our watch.</span><br>
+<strong>SpaceChill</strong> pairs SLCM schedules, live student pings, and AI cams to show where Fasilkom is actually free.
 </div>
 </div>
 """, unsafe_allow_html=True)
 
-    _, cta1, cta2, _ = st.columns([1.35, 1.2, 1.2, 1.35])
-    with cta1:
-        st.button("Find an Open Room ↗", key="cta_primary_dir", on_click=set_page, args=("DIRECTORY",))
-    with cta2:
-        st.button("Check Kantin & Lounge", key="cta_secondary_pub", on_click=set_page, args=("PUBLIC AREAS",))
+        # Dua tombol utama (CTA) berdampingan di sisi kiri
+        cta1, cta2 = st.columns([1.05, 1.05])
+        with cta1:
+            st.button("Find an Open Room ↗", key="cta_primary_dir", on_click=set_page, args=("DIRECTORY",))
+        with cta2:
+            st.button("Kantin & Lounge", key="cta_secondary_pub", on_click=set_page, args=("PUBLIC AREAS",))
+
+        # 3 pil ringkasan fitur utama SpaceChill
+        st.markdown("""
+<div class="pillar-strip">
+<span class="pillar-chip"><span class="pillar-num">01</span> SLCM Rooms</span>
+<span class="pillar-chip"><span class="pillar-num">02</span> Crowd Pings</span>
+<span class="pillar-chip"><span class="pillar-num">03</span> YOLOv8 Vision</span>
+</div>
+""", unsafe_allow_html=True)
+
+    with hero_right:
+        # Komponen Chilly Interactive Playground (dot-matrix techno, orbiting nodes, expandable pill, & tombol 'Chilly can:')
+        chilly_playground_html = f"""
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  html, body {{
+    background: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    color: #F5F7FA;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }}
+
+  /* Kanvas dot-matrix techno gelap */
+  .stage-wrap {{
+    position: relative;
+    width: 100%;
+    height: 452px;
+    border-radius: 26px;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(40, 86, 166, 0.34) 0%, rgba(7, 11, 20, 0.96) 72%),
+      radial-gradient(rgba(92, 225, 255, 0.22) 1px, transparent 1px);
+    background-size: 100% 100%, 16px 16px;
+    border: 1px solid rgba(53, 201, 232, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 22px 46px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 18px 14px 18px;
+    overflow: hidden;
+  }}
+
+  /* Area tengah tempat Chilly + 6 Orbiting Campus Nodes */
+  .orbit-arena {{
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 280px;
+  }}
+
+  /* Cincin radar techno tipis di belakang Chilly */
+  .radar-ring {{
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    border: 1px dashed rgba(53, 201, 232, 0.22);
+    animation: slowSpin 26s linear infinite;
+    pointer-events: none;
+  }}
+  .radar-ring.inner {{
+    width: 146px;
+    height: 146px;
+    border-style: solid;
+    border-color: rgba(47, 124, 246, 0.18);
+    animation-direction: reverse;
+    animation-duration: 18s;
+  }}
+  @keyframes slowSpin {{ to {{ transform: rotate(360deg); }} }}
+
+  /* Gelombang pulsa saat tombol 'radar pulse' ditekan */
+  .sonar-wave {{
+    position: absolute;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    border: 2px solid #35C9E8;
+    opacity: 0;
+    pointer-events: none;
+  }}
+  .sonar-wave.go {{ animation: sonarPing 1.1s ease-out forwards; }}
+  @keyframes sonarPing {{
+    0%   {{ transform: scale(0.9); opacity: 0.9; }}
+    100% {{ transform: scale(3.8); opacity: 0; }}
+  }}
+
+  /* 6 Orbiting Campus Nodes (kartu melayang yang bisa diklik) */
+  .node {{
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: rgba(11, 16, 28, 0.86);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 7px 10px;
+    cursor: pointer;
+    color: #F5F7FA;
+    font-family: inherit;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    animation: floatNode 4.2s ease-in-out infinite;
+    z-index: 6;
+  }}
+  .node:hover {{
+    transform: scale(1.1) translateY(-4px) !important;
+    border-color: #35C9E8;
+    box-shadow: 0 12px 26px rgba(53, 201, 232, 0.28);
+  }}
+  .node.active-node {{
+    border-color: #35C9E8;
+    background: rgba(27, 46, 86, 0.92);
+  }}
+  @keyframes floatNode {{
+    0%, 100% {{ transform: translateY(0px); }}
+    50%      {{ transform: translateY(-6px); }}
+  }}
+  .n-top {{ display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; }}
+  .n-sub {{ font-family: "SF Mono", ui-monospace, monospace; font-size: 9.5px; color: #8E98A8; }}
+  .ndot {{ width: 6px; height: 6px; border-radius: 50%; }}
+  .n-c {{ background: #35C9E8; box-shadow: 0 0 8px #35C9E8; }}
+  .n-a {{ background: #FF9F0A; box-shadow: 0 0 8px #FF9F0A; }}
+  .n-r {{ background: #FF453A; box-shadow: 0 0 8px #FF453A; }}
+
+  /* Posisi 6 node melingkari Chilly */
+  .pos1 {{ top: 8px;   left: 16%;  animation-delay: 0s; }}
+  .pos2 {{ top: 4px;   right: 14%; animation-delay: 0.7s; }}
+  .pos3 {{ top: 42%;   left: 3%;   animation-delay: 1.3s; }}
+  .pos4 {{ top: 40%;   right: 3%;  animation-delay: 1.9s; }}
+  .pos5 {{ bottom: 38px; left: 10%;  animation-delay: 0.4s; }}
+  .pos6 {{ bottom: 38px; right: 10%; animation-delay: 1.1s; }}
+
+  /* Maskot Pixel Chilly di Tengah */
+  .chilly-core {{
+    position: relative;
+    z-index: 10;
+    width: 96px;
+    height: 96px;
+    border-radius: 28px;
+    background: radial-gradient(circle at 35% 30%, rgba(53, 201, 232, 0.35), rgba(14, 22, 42, 0.94));
+    border: 1.5px solid rgba(53, 201, 232, 0.55);
+    box-shadow: 0 0 38px rgba(53, 201, 232, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    animation: chillyIdle 3.2s ease-in-out infinite;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }}
+  .chilly-core:hover {{ transform: scale(1.07); }}
+  @keyframes chillyIdle {{
+    0%, 100% {{ transform: translateY(0px); }}
+    50%      {{ transform: translateY(-7px); }}
+  }}
+  .chilly-core.anim-dance {{ animation: chillyDance 0.42s ease-in-out infinite; }}
+  @keyframes chillyDance {{
+    0%   {{ transform: translateY(0) rotate(-8deg) scale(1.04); }}
+    50%  {{ transform: translateY(-12px) rotate(8deg) scale(1.08); }}
+    100% {{ transform: translateY(0) rotate(-8deg) scale(1.04); }}
+  }}
+  .chilly-core.anim-shake {{ animation: chillyShake 0.22s linear infinite; border-color: #FF453A; box-shadow: 0 0 42px rgba(255, 69, 58, 0.55); }}
+  @keyframes chillyShake {{
+    0%   {{ transform: translateX(-3px) rotate(-2deg); }}
+    50%  {{ transform: translateX(3px) rotate(2deg); }}
+    100% {{ transform: translateX(-3px) rotate(-2deg); }}
+  }}
+  .chilly-core.anim-nap {{ animation: chillyNap 2.8s ease-in-out infinite; border-color: #818CF8; }}
+  @keyframes chillyNap {{
+    0%, 100% {{ transform: translateY(3px) scale(0.96); }}
+    50%      {{ transform: translateY(6px) scale(1.01); }}
+  }}
+
+  /* Partikel melayang di sekitar Chilly saat beraksi */
+  .fx-layer {{
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    overflow: hidden;
+  }}
+  .fx-part {{
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    font-size: 16px;
+    font-weight: 700;
+    animation: burstOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }}
+  @keyframes burstOut {{
+    0%   {{ transform: translate(-50%, -50%) scale(0.4); opacity: 1; }}
+    100% {{ transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.15) rotate(var(--rot)); opacity: 0; }}
+  }}
+
+  /* Expandable Island Pill tepat di bawah Chilly */
+  .island-box {{
+    position: relative;
+    z-index: 20;
+    margin-top: 12px;
+    background: rgba(6, 9, 16, 0.94);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(53, 201, 232, 0.38);
+    border-radius: 22px;
+    padding: 8px 15px;
+    min-width: 245px;
+    max-width: 340px;
+    cursor: pointer;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }}
+  .island-box:hover {{ border-color: #5CE1FF; transform: translateY(-2px); }}
+  .island-head {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #FFFFFF;
+  }}
+  .island-dot {{
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #30D158; box-shadow: 0 0 8px #30D158; display: inline-block; margin-right: 6px;
+  }}
+  .island-chev {{ color: #5CE1FF; font-size: 10px; transition: transform 0.25s ease; }}
+  .island-box.open .island-chev {{ transform: rotate(180deg); }}
+
+  .island-body {{
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.34s ease, opacity 0.26s ease, margin-top 0.26s ease;
+  }}
+  .island-box.open .island-body {{
+    max-height: 140px;
+    opacity: 1;
+    margin-top: 9px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }}
+  .ib-row {{
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; padding: 3px 0; color: #D5DCE6;
+  }}
+  .ib-tag {{
+    font-family: "SF Mono", ui-monospace, monospace;
+    font-size: 10px; font-weight: 600; color: #5CE1FF;
+  }}
+
+  /* Baris Bawah: "Chilly can:" + 8 Pil Aksi Interaktif */
+  .action-dock {{
+    position: relative;
+    z-index: 20;
+    background: rgba(6, 9, 16, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 16px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }}
+  .dock-lbl {{
+    font-size: 11px;
+    font-weight: 600;
+    color: #8E98A8;
+    margin-right: 2px;
+  }}
+  .act-chip {{
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    background: rgba(255, 255, 255, 0.045);
+    color: #CBD5E1;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }}
+  .act-chip:hover {{
+    color: #FFFFFF;
+    border-color: rgba(53, 201, 232, 0.55);
+    background: rgba(53, 201, 232, 0.16);
+    transform: translateY(-2px) scale(1.04);
+  }}
+  .act-chip:active {{ transform: scale(0.92); }}
+  .act-chip.active {{
+    color: #FFFFFF;
+    background: linear-gradient(180deg, #2F7CF6 0%, #1F57C3 100%);
+    border-color: #7DD3FC;
+    box-shadow: 0 4px 14px rgba(47, 124, 246, 0.45);
+  }}
+</style>
+</head>
+<body>
+<div class="stage-wrap">
+  <div class="fx-layer" id="fxLayer"></div>
+
+  <div class="orbit-arena">
+    <div class="radar-ring"></div>
+    <div class="radar-ring inner"></div>
+    <div class="sonar-wave" id="sonarWave"></div>
+
+    <!-- 6 Orbiting Campus Nodes -->
+    <button class="node pos1" onclick="focusNode('A6.01', 'Free 1h 45m · Cold AC & Outlets', 'scan', this)">
+      <div class="n-top"><span class="ndot n-c"></span>A6.01</div>
+      <div class="n-sub">Floor 06 · Free</div>
+    </button>
+    <button class="node pos2" onclick="focusNode('Kantin Pacil', '{kantin_occ}% Moderate · Queue < 5m', 'sparkle', this)">
+      <div class="n-top"><span class="ndot n-a"></span>Kantin</div>
+      <div class="n-sub">{kantin_occ}% Crowd</div>
+    </button>
+    <button class="node pos3" onclick="focusNode('Lab 1101', '46 PCs Ready · Near Kantin', 'lockin', this)">
+      <div class="n-top"><span class="ndot n-c"></span>Lab 1101</div>
+      <div class="n-sub">46 PCs Open</div>
+    </button>
+    <button class="node pos4" onclick="focusNode('Student Lounge', '{lounge_occ}% Full · Single seats only', 'overheat', this)">
+      <div class="n-top"><span class="ndot n-r"></span>Lounge</div>
+      <div class="n-sub">{lounge_occ}% Peak</div>
+    </button>
+    <button class="node pos5" onclick="focusNode('SLCM Sync', '{cls_available} classrooms open right now', 'radar', this)">
+      <div class="n-top"><span class="ndot n-c"></span>SLCM</div>
+      <div class="n-sub">Timetable</div>
+    </button>
+    <button class="node pos6" onclick="focusNode('YOLOv8 Cam', 'Person detection standby · {wib_time}', 'scan', this)">
+      <div class="n-top"><span class="ndot n-c"></span>AI Cam</div>
+      <div class="n-sub">YOLOv8 HUD</div>
+    </button>
+
+    <!-- Maskot Chilly di Tengah -->
+    <div class="chilly-core" id="chillyCore" onclick="doAction('sparkle', null)" title="Tap Chilly!">
+      <svg id="chillySvg" width="60" height="60" viewBox="0 0 16 16" shape-rendering="crispEdges">
+        <rect id="cAnt" x="7" y="1" width="2" height="2" fill="#C43249"/>
+        <rect id="cBody1" x="2" y="4" width="12" height="8" fill="#35C9E8"/>
+        <rect id="cBody2" x="3" y="3" width="10" height="1" fill="#35C9E8"/>
+        <rect id="cBody3" x="3" y="12" width="10" height="1" fill="#35C9E8"/>
+        <rect x="3" y="5" width="10" height="6" fill="#060910"/>
+        <g id="cFace">
+          <rect x="5" y="6" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="9" y="6" width="2" height="2" fill="#FFFFFF"/>
+          <rect x="6" y="9" width="4" height="1" fill="#5CE1FF"/>
+        </g>
+        <rect x="5" y="13" width="2" height="1" fill="#1E3A8A"/>
+        <rect x="9" y="13" width="2" height="1" fill="#1E3A8A"/>
+      </svg>
+    </div>
+
+    <!-- Expandable Island Pill (Klik untuk buka/tutup Quick Radar) -->
+    <div class="island-box" id="islandBox" onclick="toggleIsland()">
+      <div class="island-head">
+        <div><span class="island-dot" id="islandDot"></span><span id="islandTitle">{total_available:02d} Spots Open · Tap to peek</span></div>
+        <span class="island-chev">▼</span>
+      </div>
+      <div class="island-body" id="islandBody">
+        <div class="ib-row"><span>Room A6.01 (Floor 06)</span><span class="ib-tag">FREE 1h 45m</span></div>
+        <div class="ib-row"><span>Room A2.51 (Floor 02)</span><span class="ib-tag">FREE 2h 10m</span></div>
+        <div class="ib-row"><span>Kantin Pacil Crowd</span><span class="ib-tag" style="color:#FFB340;">{kantin_occ}% MODERATE</span></div>
+        <div class="ib-row" style="font-size:10px;color:#8E98A8;margin-top:3px;"><span>Synced · {wib_time} WIB</span><span>Click any orbiting node</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bar Aksi Interaktif "Chilly can:" -->
+  <div class="action-dock">
+  <span class="dock-lbl">Chilly can:</span>
+  <button class="act-chip" onclick="doAction('scan', this)">scan rooms</button>
+  <button class="act-chip" onclick="doAction('lockin', this)">lock in</button>
+  <button class="act-chip" onclick="doAction('overheat', this)">overheat</button>
+  <button class="act-chip" onclick="doAction('sparkle', this)">flex</button>
+  <button class="act-chip" onclick="doAction('dance', this)">vibe check</button>
+  <button class="act-chip" onclick="doAction('nap', this)">afk</button>
+  <button class="act-chip" onclick="doAction('radar', this)">radar pulse</button>
+  <button class="act-chip" onclick="doAction('grass', this)">touch grass</button>
+</div>
+</div>
+
+<script>
+  // Kumpulan ekspresi pixel Chilly, animasi, teks status, dan partikel untuk tiap aksi
+  const ACTIONS = {{
+    scan: {{
+      body: '#35C9E8', anim: '', msg: 'Scanning all floors… A6.01 is wide open!',
+      particles: ['📡','✦','A6.01','⚡'],
+      face: '<rect x="4" y="6" width="8" height="2" fill="#0EA5E9"/><rect x="5" y="6" width="6" height="1" fill="#E0F2FE"/><rect x="6" y="9" width="4" height="1" fill="#5CE1FF"/>'
+    }},
+    lockin: {{
+      body: '#38BDF8', anim: '', msg: 'Lock-in mode: Quiet AC & outlets ready.',
+      particles: ['💻','⚡','🔥','100%'],
+      face: '<rect x="4" y="6" width="8" height="2" fill="#5CE1FF"/><rect x="5" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="9" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="6" y="9" width="4" height="1" fill="#30D158"/>'
+    }},
+    overheat: {{
+      body: '#FF453A', anim: 'anim-shake', msg: 'Student Lounge at {lounge_occ}% — abort mission!',
+      particles: ['🔥','💦','92%','⚠️'],
+      face: '<rect x="5" y="6" width="2" height="2" fill="#FF6B81"/><rect x="9" y="6" width="2" height="2" fill="#FF6B81"/><rect x="6" y="9" width="4" height="1" fill="#FFFFFF"/>'
+    }},
+    sparkle: {{
+      body: '#35C9E8', anim: 'anim-dance', msg: 'Chilly found {cls_available} free rooms for you ✦',
+      particles: ['✦','✨','★','💎','✦'],
+      face: '<rect x="5" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="9" y="6" width="2" height="1" fill="#FFFFFF"/><rect x="6" y="8" width="4" height="2" fill="#5CE1FF"/>'
+    }},
+    dance: {{
+      body: '#A855F7', anim: 'anim-dance', msg: 'Classes done early? Vibing at Pacil!',
+      particles: ['🎵','🎶','✨','⚡'],
+      face: '<rect x="5" y="6" width="2" height="2" fill="#E9D5FF"/><rect x="9" y="6" width="2" height="2" fill="#E9D5FF"/><rect x="6" y="9" width="4" height="1" fill="#FDE047"/>'
+    }},
+    nap: {{
+      body: '#6366F1', anim: 'anim-nap', msg: 'Power nap between DDP1 & Calculus...',
+      particles: ['Z','z','💤','🌙'],
+      face: '<rect x="5" y="7" width="2" height="1" fill="#C7D2FE"/><rect x="9" y="7" width="2" height="1" fill="#C7D2FE"/><rect x="7" y="9" width="2" height="1" fill="#818CF8"/>'
+    }},
+    radar: {{
+      body: '#35C9E8', anim: '', msg: 'Sonar ping sent across Gedung Baru & Lama!',
+      particles: ['◉','✦','PING','📡'],
+      face: '<rect x="5" y="6" width="2" height="2" fill="#30D158"/><rect x="9" y="6" width="2" height="2" fill="#30D158"/><rect x="6" y="9" width="4" height="1" fill="#30D158"/>'
+    }},
+    grass: {{
+      body: '#30D158', anim: 'anim-dance', msg: 'Go grab iced tea at Kantin Pacil ({kantin_occ}%)!',
+      particles: ['🌿','🍃','🧋','☀️'],
+      face: '<rect x="5" y="6" width="2" height="2" fill="#FFFFFF"/><rect x="9" y="6" width="2" height="2" fill="#FFFFFF"/><rect x="5" y="9" width="6" height="1" fill="#4ADE80"/>'
+    }}
+  }};
+
+  function setBodyColor(col) {{
+    document.getElementById('cBody1').setAttribute('fill', col);
+    document.getElementById('cBody2').setAttribute('fill', col);
+    document.getElementById('cBody3').setAttribute('fill', col);
+  }}
+
+  function burstParticles(list) {{
+    const layer = document.getElementById('fxLayer');
+    list.forEach((sym, i) => {{
+      const p = document.createElement('span');
+      p.className = 'fx-part';
+      p.textContent = sym;
+      const angle = (Math.PI * 2 * i) / list.length + (Math.random() * 0.5);
+      const dist = 68 + Math.random() * 48;
+      p.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+      p.style.setProperty('--dy', Math.round(Math.sin(angle) * dist - 14) + 'px');
+      p.style.setProperty('--rot', Math.round((Math.random() - 0.5) * 40) + 'deg');
+      p.style.color = '#5CE1FF';
+      layer.appendChild(p);
+      setTimeout(() => p.remove(), 1180);
+    }});
+  }}
+
+  function triggerSonar() {{
+    const sw = document.getElementById('sonarWave');
+    sw.classList.remove('go');
+    void sw.offsetWidth;
+    sw.classList.add('go');
+  }}
+
+  function doAction(key, btn) {{
+    const cfg = ACTIONS[key];
+    if (!cfg) return;
+    document.querySelectorAll('.act-chip').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    const core = document.getElementById('chillyCore');
+    core.className = 'chilly-core ' + cfg.anim;
+    setBodyColor(cfg.body);
+    document.getElementById('cFace').innerHTML = cfg.face;
+    document.getElementById('islandTitle').textContent = cfg.msg;
+
+    if (key === 'radar' || key === 'scan') triggerSonar();
+    burstParticles(cfg.particles);
+  }}
+
+  function focusNode(name, detail, actionKey, el) {{
+    document.querySelectorAll('.node').forEach(n => n.classList.remove('active-node'));
+    el.classList.add('active-node');
+    doAction(actionKey, null);
+    document.getElementById('islandTitle').textContent = name + ' · ' + detail;
+    document.getElementById('islandBox').classList.add('open');
+  }}
+
+  function toggleIsland() {{
+    document.getElementById('islandBox').classList.toggle('open');
+  }}
+</script>
+</body>
+</html>
+"""
+        components.html(chilly_playground_html, height=462, scrolling=False)
 
     st.write("")
 
-    kantin_occ = area_umum["KANTIN PACIL"]["occupancy"]
-    lounge_occ = area_umum["STUDENT LOUNGE"]["occupancy"]
-
+    # COMMAND DECK 3-MODE (Live Pulse + Building Radar + How It Works) tepat di bawah Split Hero
     interactive_deck = f"""
 <!DOCTYPE html>
 <html>
@@ -1536,173 +1962,66 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
     justify-content: space-between;
   }}
 
-  /* Floating Micro-Toast Inside Deck */
   .deck-toast {{
-    position: absolute;
-    top: 14px;
-    left: 50%;
+    position: absolute; top: 14px; left: 50%;
     transform: translateX(-50%) translateY(-16px) scale(0.88);
-    opacity: 0;
-    pointer-events: none;
-    z-index: 30;
-    background: rgba(6, 9, 16, 0.94);
-    border: 1px solid rgba(53, 201, 232, 0.55);
-    color: #FFFFFF;
-    padding: 7px 16px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
+    opacity: 0; pointer-events: none; z-index: 30;
+    background: rgba(6, 9, 16, 0.94); border: 1px solid rgba(53, 201, 232, 0.55);
+    color: #FFFFFF; padding: 7px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
     transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    display: flex; align-items: center; gap: 8px;
   }}
-  .deck-toast.show {{
-    opacity: 1;
-    transform: translateX(-50%) translateY(0px) scale(1);
-  }}
+  .deck-toast.show {{ opacity: 1; transform: translateX(-50%) translateY(0px) scale(1); }}
 
-  /* Top Command Strip */
-  .deck-top {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 12px;
-  }}
+  .deck-top {{ display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }}
   .title-cluster {{ display: flex; align-items: center; gap: 10px; }}
-  .pulse-ring {{
-    width: 10px; height: 10px; border-radius: 50%;
-    background: #35C9E8; box-shadow: 0 0 12px #35C9E8;
-    animation: breathe 2s infinite;
-  }}
-  @keyframes breathe {{
-    0%, 100% {{ transform: scale(1); opacity: 1; }}
-    50% {{ transform: scale(1.35); opacity: 0.55; }}
-  }}
+  .pulse-ring {{ width: 10px; height: 10px; border-radius: 50%; background: #35C9E8; box-shadow: 0 0 12px #35C9E8; animation: breathe 2s infinite; }}
+  @keyframes breathe {{ 0%, 100% {{ transform: scale(1); opacity: 1; }} 50% {{ transform: scale(1.35); opacity: 0.55; }} }}
   .deck-title {{ font-size: 15.5px; font-weight: 700; letter-spacing: -0.025em; color: #FFFFFF; }}
   .open-counter {{
-    font-family: "SF Mono", ui-monospace, Menlo, monospace;
-    font-size: 10.5px; font-weight: 600; color: #5CE1FF;
-    background: rgba(53, 201, 232, 0.12);
-    border: 1px solid rgba(53, 201, 232, 0.32);
-    padding: 3px 10px; border-radius: 999px;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 10.5px; font-weight: 600; color: #5CE1FF;
+    background: rgba(53, 201, 232, 0.12); border: 1px solid rgba(53, 201, 232, 0.32); padding: 3px 10px; border-radius: 999px;
   }}
 
-  /* Signature 3-Mode Switcher */
-  .mode-bar {{
-    display: inline-flex; gap: 4px; padding: 4px;
-    background: rgba(6, 9, 16, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
-  }}
-  .mode-btn {{
-    border: none; background: transparent; color: #8E98A8;
-    font-family: inherit; font-size: 11.5px; font-weight: 600;
-    padding: 6px 14px; border-radius: 999px; cursor: pointer;
-    transition: all 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }}
+  .mode-bar {{ display: inline-flex; gap: 4px; padding: 4px; background: rgba(6, 9, 16, 0.82); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px; }}
+  .mode-btn {{ border: none; background: transparent; color: #8E98A8; font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all 0.26s cubic-bezier(0.34, 1.56, 0.64, 1); }}
   .mode-btn:hover {{ color: #FFFFFF; background: rgba(255, 255, 255, 0.08); }}
-  .mode-btn:active {{ transform: scale(0.92); }}
-  .mode-btn.active {{
-    color: #FFFFFF;
-    background: linear-gradient(180deg, #2F7CF6 0%, #1F57C3 100%);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 14px rgba(31, 87, 195, 0.5);
-  }}
+  .mode-btn.active {{ color: #FFFFFF; background: linear-gradient(180deg, #2F7CF6 0%, #1F57C3 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 4px 14px rgba(31, 87, 195, 0.5); }}
 
-  /* View Panels */
   .view-panel {{ display: none; flex: 1; flex-direction: column; justify-content: space-between; }}
   .view-panel.active {{ display: flex; animation: panelIn 0.28s cubic-bezier(0.16, 1, 0.3, 1); }}
-  @keyframes panelIn {{
-    from {{ opacity: 0; transform: translateY(6px); }}
-    to   {{ opacity: 1; transform: translateY(0); }}
-  }}
+  @keyframes panelIn {{ from {{ opacity: 0; transform: translateY(6px); }} to {{ opacity: 1; transform: translateY(0); }} }}
 
-  /* Mood Matcher Strip + Time Scrubber Row */
-  .controls-row {{
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap;
-    background: rgba(6, 10, 18, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 16px; padding: 10px 14px; margin-bottom: 12px;
-  }}
+  .controls-row {{ display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: rgba(6, 10, 18, 0.72); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 10px 14px; margin-bottom: 12px; }}
   .scrub-left {{ display: flex; align-items: center; gap: 14px; flex: 1.25; min-width: 260px; }}
   .scrub-meta {{ min-width: 128px; }}
   .scrub-kicker {{ font-size: 9.5px; font-weight: 600; color: #8E98A8; text-transform: uppercase; letter-spacing: 0.05em; }}
-  .scrub-clock {{
-    font-family: "SF Mono", ui-monospace, Menlo, monospace;
-    font-size: 14.5px; font-weight: 700; color: #5CE1FF; margin-top: 1px;
-  }}
+  .scrub-clock {{ font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 14.5px; font-weight: 700; color: #5CE1FF; margin-top: 1px; }}
   .scrub-slider-wrap {{ flex: 1; }}
-  input[type=range].time-range {{
-    -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px;
-    background: linear-gradient(90deg, #2856A6 0%, #35C9E8 50%, #60A5FA 100%);
-    outline: none; cursor: pointer;
-  }}
-  input[type=range].time-range::-webkit-slider-thumb {{
-    -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%;
-    background: #FFFFFF; border: 3px solid #35C9E8;
-    box-shadow: 0 0 14px rgba(53, 201, 232, 0.85);
-    cursor: grab; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }}
-  input[type=range].time-range::-webkit-slider-thumb:hover {{ transform: scale(1.18); }}
-  .scrub-ticks {{
-    display: flex; justify-content: space-between;
-    font-family: "SF Mono", ui-monospace, Menlo, monospace;
-    font-size: 9.5px; color: #7B8698; margin-top: 4px;
-  }}
+  input[type=range].time-range {{ -webkit-appearance: none; width: 100%; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #2856A6 0%, #35C9E8 50%, #60A5FA 100%); outline: none; cursor: pointer; }}
+  input[type=range].time-range::-webkit-slider-thumb {{ -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #FFFFFF; border: 3px solid #35C9E8; box-shadow: 0 0 14px rgba(53, 201, 232, 0.85); cursor: grab; }}
+  .scrub-ticks {{ display: flex; justify-content: space-between; font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 9.5px; color: #7B8698; margin-top: 4px; }}
 
   .vibe-bar {{ display: flex; gap: 5px; flex-wrap: wrap; }}
-  .vibe-btn {{
-    position: relative; overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.04); color: #9AA6B8; font-family: inherit;
-    font-size: 11px; font-weight: 600; padding: 6px 11px;
-    border-radius: 999px; cursor: pointer;
-    transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }}
+  .vibe-btn {{ position: relative; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.04); color: #9AA6B8; font-family: inherit; font-size: 11px; font-weight: 600; padding: 6px 11px; border-radius: 999px; cursor: pointer; transition: all 0.24s cubic-bezier(0.34, 1.56, 0.64, 1); }}
   .vibe-btn:hover {{ color: #FFFFFF; border-color: rgba(53, 201, 232, 0.45); transform: translateY(-1px); }}
-  .vibe-btn:active {{ transform: scale(0.91); }}
-  .vibe-btn.active {{
-    color: #FFFFFF;
-    background: rgba(53, 201, 232, 0.2);
-    border-color: #35C9E8;
-    box-shadow: 0 0 12px rgba(53, 201, 232, 0.26);
-  }}
+  .vibe-btn.active {{ color: #FFFFFF; background: rgba(53, 201, 232, 0.2); border-color: #35C9E8; }}
 
-  /* 3D Perspective Card Grid */
-  .spot-grid {{
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 11px; margin-bottom: 12px; perspective: 900px;
-  }}
+  .spot-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; margin-bottom: 12px; perspective: 900px; }}
   @media (max-width: 780px) {{ .spot-grid {{ grid-template-columns: repeat(2, 1fr); }} }}
 
   .spot-tile {{
     position: relative; overflow: hidden; text-align: left;
     background: linear-gradient(155deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.02) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.28);
-    border-radius: 17px; padding: 12px 13px; cursor: pointer;
-    color: #F5F7FA; font-family: inherit; transform-style: preserve-3d;
+    border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 8px 20px rgba(0, 0, 0, 0.28);
+    border-radius: 17px; padding: 12px 13px; cursor: pointer; color: #F5F7FA; font-family: inherit; transform-style: preserve-3d;
     transition: transform 0.18s ease-out, border-color 0.22s ease, background 0.22s ease, box-shadow 0.25s ease, opacity 0.25s ease;
   }}
-  .spot-tile::before {{
-    content: ""; position: absolute; inset: 0;
-    background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), rgba(53, 201, 232, 0.22), transparent 65%);
-    opacity: 0; transition: opacity 0.22s ease; pointer-events: none;
-  }}
-  .spot-tile:hover {{
-    border-color: rgba(53, 201, 232, 0.58);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 34px rgba(0, 0, 0, 0.45);
-  }}
+  .spot-tile::before {{ content: ""; position: absolute; inset: 0; background: radial-gradient(200px circle at var(--mx, 50%) var(--my, 50%), rgba(53, 201, 232, 0.22), transparent 65%); opacity: 0; transition: opacity 0.22s ease; pointer-events: none; }}
+  .spot-tile:hover {{ border-color: rgba(53, 201, 232, 0.58); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 34px rgba(0, 0, 0, 0.45); }}
   .spot-tile:hover::before {{ opacity: 1; }}
-  .spot-tile.selected {{
-    border-color: #35C9E8;
-    background: linear-gradient(155deg, rgba(40, 86, 166, 0.44) 0%, rgba(16, 24, 42, 0.94) 100%);
-    box-shadow: 0 0 0 1px rgba(53, 201, 232, 0.48), 0 14px 30px rgba(40, 86, 166, 0.38);
-  }}
+  .spot-tile.selected {{ border-color: #35C9E8; background: linear-gradient(155deg, rgba(40, 86, 166, 0.44) 0%, rgba(16, 24, 42, 0.94) 100%); box-shadow: 0 0 0 1px rgba(53, 201, 232, 0.48), 0 14px 30px rgba(40, 86, 166, 0.38); }}
   .spot-tile.dimmed {{ opacity: 0.26; filter: grayscale(0.45); }}
 
   .st-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }}
@@ -1717,45 +2036,11 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
   .mini-fill {{ height: 100%; border-radius: 999px; transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1); }}
   .st-tag {{ display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, 0.07); color: #D5E0F0; }}
 
-  /* ================= MODE 2: INTERACTIVE FASILKOM BUILDING RADAR ================= */
-  .bldg-layout {{
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 16px;
-    flex: 1;
-    margin-bottom: 12px;
-  }}
-  .floor-stack {{
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    justify-content: center;
-  }}
-  .floor-slice {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    cursor: pointer;
-    transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-    color: #F5F7FA;
-    font-family: inherit;
-    text-align: left;
-  }}
-  .floor-slice:hover {{
-    transform: translateX(6px);
-    border-color: rgba(53, 201, 232, 0.55);
-    background: rgba(27, 41, 64, 0.65);
-  }}
-  .floor-slice.active {{
-    transform: translateX(8px);
-    border-color: #35C9E8;
-    background: linear-gradient(90deg, rgba(47, 124, 246, 0.34) 0%, rgba(16, 24, 42, 0.9) 100%);
-    box-shadow: 0 8px 22px rgba(40, 86, 166, 0.35);
-  }}
+  .bldg-layout {{ display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; flex: 1; margin-bottom: 12px; }}
+  .floor-stack {{ display: flex; flex-direction: column; gap: 7px; justify-content: center; }}
+  .floor-slice {{ display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.09); cursor: pointer; transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); color: #F5F7FA; font-family: inherit; text-align: left; }}
+  .floor-slice:hover {{ transform: translateX(6px); border-color: rgba(53, 201, 232, 0.55); background: rgba(27, 41, 64, 0.65); }}
+  .floor-slice.active {{ transform: translateX(8px); border-color: #35C9E8; background: linear-gradient(90deg, rgba(47, 124, 246, 0.34) 0%, rgba(16, 24, 42, 0.9) 100%); }}
   .fs-code {{ font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 11px; font-weight: 700; color: #5CE1FF; margin-right: 10px; }}
   .fs-name {{ font-size: 13px; font-weight: 600; color: #FFFFFF; }}
   .fs-pill {{ font-size: 10.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }}
@@ -1763,86 +2048,26 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
   .fp-mod  {{ background: rgba(255, 159, 10, 0.15); color: #FFB340; border: 1px solid rgba(255, 159, 10, 0.35); }}
   .fp-full {{ background: rgba(255, 69, 58, 0.15); color: #FF7B89; border: 1px solid rgba(255, 69, 58, 0.38); }}
 
-  .floor-detail-card {{
-    background: rgba(6, 10, 18, 0.8);
-    border: 1px solid rgba(53, 201, 232, 0.25);
-    border-radius: 20px;
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }}
+  .floor-detail-card {{ background: rgba(6, 10, 18, 0.8); border: 1px solid rgba(53, 201, 232, 0.25); border-radius: 20px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }}
   .fd-kicker {{ font-family: "SF Mono", ui-monospace, monospace; font-size: 10.5px; color: #5CE1FF; font-weight: 600; }}
   .fd-title {{ font-size: 21px; font-weight: 700; letter-spacing: -0.03em; color: #FFFFFF; margin: 4px 0 6px 0; }}
   .fd-desc {{ font-size: 12.5px; color: #9AA6B8; line-height: 1.5; margin-bottom: 14px; }}
-  .fd-room-row {{
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 12px; border-radius: 12px;
-    background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08);
-    margin-bottom: 7px; font-size: 12.5px;
-  }}
+  .fd-room-row {{ display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 7px; font-size: 12.5px; }}
 
-  /* ================= MODE 3: INTERACTIVE "HOW SPACECHILL WORKS" ================= */
-  .tour-layout {{
-    display: grid;
-    grid-template-columns: 0.95fr 1.25fr;
-    gap: 16px;
-    flex: 1;
-    margin-bottom: 12px;
-  }}
+  .tour-layout {{ display: grid; grid-template-columns: 0.95fr 1.25fr; gap: 16px; flex: 1; margin-bottom: 12px; }}
   .tour-steps {{ display: flex; flex-direction: column; gap: 10px; justify-content: center; }}
-  .tour-step-btn {{
-    text-align: left; font-family: inherit; cursor: pointer;
-    padding: 14px 16px; border-radius: 16px;
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    color: #F5F7FA;
-    transition: all 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }}
-  .tour-step-btn:hover {{
-    border-color: rgba(53, 201, 232, 0.5);
-    transform: translateX(4px);
-  }}
-  .tour-step-btn.active {{
-    background: linear-gradient(145deg, rgba(47, 124, 246, 0.34) 0%, rgba(16, 24, 42, 0.92) 100%);
-    border-color: #35C9E8;
-    box-shadow: 0 10px 26px rgba(40, 86, 166, 0.35);
-  }}
+  .tour-step-btn {{ text-align: left; font-family: inherit; cursor: pointer; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.09); color: #F5F7FA; transition: all 0.26s cubic-bezier(0.34, 1.56, 0.64, 1); }}
+  .tour-step-btn:hover {{ border-color: rgba(53, 201, 232, 0.5); transform: translateX(4px); }}
+  .tour-step-btn.active {{ background: linear-gradient(145deg, rgba(47, 124, 246, 0.34) 0%, rgba(16, 24, 42, 0.92) 100%); border-color: #35C9E8; }}
   .ts-num {{ font-family: "SF Mono", ui-monospace, monospace; font-size: 10.5px; font-weight: 700; color: #5CE1FF; }}
   .ts-head {{ font-size: 14.5px; font-weight: 700; margin: 3px 0; }}
   .ts-sub {{ font-size: 11.5px; color: #9AA6B8; line-height: 1.4; }}
+  .tour-stage {{ background: rgba(6, 10, 18, 0.85); border: 1px solid rgba(53, 201, 232, 0.28); border-radius: 20px; padding: 20px 22px; display: flex; flex-direction: column; justify-content: space-between; }}
+  .tour-visual-box {{ background: rgba(20, 26, 40, 0.72); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 14px; padding: 14px; margin: 12px 0; }}
 
-  .tour-stage {{
-    background: rgba(6, 10, 18, 0.85);
-    border: 1px solid rgba(53, 201, 232, 0.28);
-    border-radius: 20px;
-    padding: 20px 22px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }}
-  .tour-visual-box {{
-    background: rgba(20, 26, 40, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.09);
-    border-radius: 14px;
-    padding: 14px;
-    margin: 12px 0;
-  }}
-
-  /* Bottom Companion Console */
-  .insight-bar {{
-    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-    background: rgba(6, 10, 18, 0.86); border: 1px solid rgba(53, 201, 232, 0.24);
-    border-radius: 20px; padding: 11px 15px;
-  }}
+  .insight-bar {{ display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: rgba(6, 10, 18, 0.86); border: 1px solid rgba(53, 201, 232, 0.24); border-radius: 20px; padding: 11px 15px; }}
   .chilly-left {{ display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; }}
-  .chilly-avatar {{
-    width: 42px; height: 42px; border-radius: 13px;
-    background: linear-gradient(145deg, #1B2940 0%, #2856A6 100%);
-    border: 1px solid rgba(53, 201, 232, 0.55);
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    cursor: pointer; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }}
+  .chilly-avatar {{ width: 42px; height: 42px; border-radius: 13px; background: linear-gradient(145deg, #1B2940 0%, #2856A6 100%); border: 1px solid rgba(53, 201, 232, 0.55); display: flex; align-items: center; justify-content: center; flex-shrink: 0; cursor: pointer; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }}
   .chilly-avatar:hover {{ transform: scale(1.1) rotate(-5deg); }}
   .chilly-bounce {{ animation: popBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }}
   @keyframes popBounce {{ 0% {{ transform: scale(1); }} 45% {{ transform: scale(1.18) translateY(-4px); }} 100% {{ transform: scale(1); }} }}
@@ -1850,42 +2075,19 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
   .insight-desc {{ font-size: 11.5px; color: #8E98A8; margin-top: 2px; }}
 
   .action-pair {{ display: flex; gap: 8px; align-items: center; }}
-  .ping-btn {{
-    position: relative; overflow: hidden;
-    background: linear-gradient(180deg, #2F7CF6 0%, #1F57C3 100%);
-    border: 1px solid rgba(125, 211, 252, 0.55); color: #FFFFFF;
-    font-family: inherit; font-size: 11.5px; font-weight: 600;
-    padding: 8px 15px; border-radius: 999px; cursor: pointer;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(31, 87, 195, 0.45);
-    transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }}
+  .ping-btn {{ position: relative; overflow: hidden; background: linear-gradient(180deg, #2F7CF6 0%, #1F57C3 100%); border: 1px solid rgba(125, 211, 252, 0.55); color: #FFFFFF; font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 8px 15px; border-radius: 999px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px rgba(31, 87, 195, 0.45); transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }}
   .ping-btn:hover {{ transform: translateY(-2px) scale(1.03); filter: brightness(1.08); }}
-  .ping-btn:active {{ transform: scale(0.92); }}
-  .surprise-btn {{
-    position: relative; overflow: hidden;
-    background: rgba(53, 201, 232, 0.12);
-    border: 1px solid rgba(53, 201, 232, 0.42); color: #5CE1FF;
-    font-family: inherit; font-size: 11.5px; font-weight: 600;
-    padding: 8px 14px; border-radius: 999px; cursor: pointer;
-    transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }}
+  .surprise-btn {{ position: relative; overflow: hidden; background: rgba(53, 201, 232, 0.12); border: 1px solid rgba(53, 201, 232, 0.42); color: #5CE1FF; font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 8px 14px; border-radius: 999px; cursor: pointer; transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1); }}
   .surprise-btn:hover {{ background: rgba(53, 201, 232, 0.22); transform: translateY(-2px) scale(1.03); }}
-  .surprise-btn:active {{ transform: scale(0.92); }}
 
-  .ripple {{
-    position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.45);
-    transform: scale(0); animation: rippleAnim 0.55s ease-out forwards; pointer-events: none;
-  }}
+  .ripple {{ position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.45); transform: scale(0); animation: rippleAnim 0.55s ease-out forwards; pointer-events: none; }}
   @keyframes rippleAnim {{ to {{ transform: scale(3.4); opacity: 0; }} }}
 </style>
 </head>
 <body>
 <div class="deck">
-  <div class="deck-toast" id="deckToast">
-    <span style="color:#30D158;">●</span><span id="deckToastMsg">Checked in!</span>
-  </div>
+  <div class="deck-toast" id="deckToast"><span style="color:#30D158;">●</span><span id="deckToastMsg">Checked in!</span></div>
 
-  <!-- TOP COMMAND HEADER -->
   <div class="deck-top">
     <div class="title-cluster">
       <span class="pulse-ring"></span>
@@ -1899,7 +2101,6 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
     </div>
   </div>
 
-  <!-- VIEW 1: LIVE CAMPUS PULSE (3D TILT + SCRUBBER + SCENARIO MATCHER) -->
   <div class="view-panel active" id="panel-pulse">
     <div class="controls-row">
       <div class="scrub-left">
@@ -1910,7 +2111,11 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
         <div class="scrub-slider-wrap">
           <input type="range" min="0" max="4" value="2" step="1" class="time-range" id="timeSlider" oninput="onSlideTime(this.value)">
           <div class="scrub-ticks">
-            <span>09:00</span><span>12:00</span><span id="nowTick" style="color:#5CE1FF;font-weight:700;">{wib_time} Now</span><span>16:15</span><span>17:30</span>
+            <span id="tick0">--:--</span>
+            <span id="tick1">--:--</span>
+            <span id="tick2" style="color:#5CE1FF;font-weight:700;">{wib_time} Now</span>
+            <span id="tick3">--:--</span>
+            <span id="tick4">--:--</span>
           </div>
         </div>
       </div>
@@ -1922,11 +2127,9 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
         <button class="vibe-btn" onclick="filterVibe('public', this, event)">Eat & Chill</button>
       </div>
     </div>
-
     <div class="spot-grid" id="spotGrid"></div>
   </div>
 
-  <!-- VIEW 2: INTERACTIVE FASILKOM BUILDING FLOOR RADAR -->
   <div class="view-panel" id="panel-map">
     <div class="bldg-layout">
       <div class="floor-stack" id="floorStack"></div>
@@ -1934,7 +2137,6 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
     </div>
   </div>
 
-  <!-- VIEW 3: INTERACTIVE "HOW SPACECHILL WORKS" WALKTHROUGH -->
   <div class="view-panel" id="panel-tour">
     <div class="tour-layout">
       <div class="tour-steps">
@@ -1958,7 +2160,6 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
     </div>
   </div>
 
-  <!-- PERSISTENT BOTTOM COMPANION CONSOLE -->
   <div class="insight-bar">
     <div class="chilly-left">
       <div class="chilly-avatar" id="chillyAvatar" onclick="pickBestSpot(event)" title="Tap Chilly to find the best open spot">
@@ -1983,24 +2184,29 @@ Walking up to Floor 6 just to get humbled by a locked door? Couldn't be you.<br>
 </div>
 
 <script>
-  function getLiveWIB() {{
-  return new Intl.DateTimeFormat('en-GB', {{
-    timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false
-  }}).format(new Date());
-}}
+  function getOffsetWIB(offsetHours) {{
+    const d = new Date(Date.now() + offsetHours * 3600 * 1000);
+    return new Intl.DateTimeFormat('en-GB', {{
+      timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hour12: false
+    }}).format(d);
+  }}
 
-const TIME_LABELS = ['09:00 WIB · MORNING', '12:00 WIB · LUNCH PEAK', `${{getLiveWIB()}} WIB · NOW`, '16:15 WIB · IN 1 HR', '17:30 WIB · EVENING'];
+  let TIME_LABELS = [];
+  function syncTimelineClocks() {{
+    const t = [-2, -1, 0, 1, 2].map(h => getOffsetWIB(h));
+    TIME_LABELS = [
+      `${{t[0]}} WIB · 2 HRS AGO`, `${{t[1]}} WIB · 1 HR AGO`,
+      `${{t[2]}} WIB · NOW`, `${{t[3]}} WIB · IN 1 HR`, `${{t[4]}} WIB · IN 2 HRS`
+    ];
+    document.getElementById('tick0').textContent = t[0];
+    document.getElementById('tick1').textContent = t[1];
+    document.getElementById('tick2').textContent = `${{t[2]}} Now`;
+    document.getElementById('tick3').textContent = t[3];
+    document.getElementById('tick4').textContent = t[4];
+    document.getElementById('scrubClock').textContent = TIME_LABELS[curSlot];
+  }}
 
-// Auto-update menit di slot NOW tiap 15 detik tanpa reload halaman
-setInterval(() => {{
-  const live = getLiveWIB();
-  TIME_LABELS[2] = `${{live}} WIB · NOW`;
-  const tick = document.getElementById('nowTick');
-  if (tick) tick.textContent = `${{live}} Now`;
-  if (curSlot === 2) document.getElementById('scrubClock').textContent = TIME_LABELS[2];
-}}, 15000);
   const NOW_SYNCED = {now_synced_json};
-
   const TIMELINE = [
     [
       {{ id:'A6.01', loc:'Gedung Baru · F06', name:'Room A6.01', meta:'Occupied · Anaperancis', pct:82, color:'#FF453A', dot:'dot-full', tag:'Free at 09:40', vibes:'all', title:'Room A6.01 — Morning lecture active', desc:'Anaperancis C runs until 09:40 WIB.' }},
@@ -2025,12 +2231,12 @@ setInterval(() => {{
     NOW_SYNCED,
     [
       {{ id:'A6.01', loc:'Gedung Baru · F06', name:'Room A6.01', meta:'Occupied · Calculus 1', pct:85, color:'#FF453A', dot:'dot-full', tag:'Free at 16:50', vibes:'all', title:'Room A6.01 — Calculus 1 G in session', desc:'Starts at 16:00 WIB. Switch to A3.06 or A2.51 for an empty room.' }},
-      {{ id:'A2.51', loc:'Gedung Baru · F02', name:'Room A2.51', meta:'Still Free · 1h 10m', pct:14, color:'#35C9E8', dot:'dot-free', tag:'Quiet Study Zone', vibes:'all focus', title:'Room A2.51 — Still completely open', desc:'Best quiet spot at 16:15 WIB with zero classes scheduled.' }},
+      {{ id:'A2.51', loc:'Gedung Baru · F02', name:'Room A2.51', meta:'Still Free · 1h 10m', pct:14, color:'#35C9E8', dot:'dot-free', tag:'Quiet Study Zone', vibes:'all focus', title:'Room A2.51 — Still completely open', desc:'Best quiet spot with zero classes scheduled.' }},
       {{ id:'A2.01', loc:'Gedung Baru · F02', name:'Audit A2.01', meta:'Open until closing', pct:16, color:'#35C9E8', dot:'dot-free', tag:'Spacious · 120 Cap', vibes:'all group', title:'Auditorium A2.01 — Open for groups', desc:'Wide open for presentation rehearsals or project syncs.' }},
       {{ id:'Lab 1101/1103', loc:'Gedung Lama · F01', name:'Lab 1101/1103', meta:'Occupied · DDP 1 C', pct:88, color:'#FF453A', dot:'dot-full', tag:'Ends 17:00', vibes:'all', title:'Lab 1101/1103 — Lab session running', desc:'In use until 17:00 WIB. Check A3.06 for free desks.' }},
       {{ id:'Kantin', loc:'Public Zone', name:'Kantin Pacil', meta:'38% Available', pct:38, color:'#35C9E8', dot:'dot-free', tag:'Plenty of Seats', vibes:'all public group', title:'Kantin Pacil — Crowd clearing out (38%)', desc:'Afternoon dip! Fast queues and open tables everywhere.' }},
       {{ id:'Lounge', loc:'Public Zone', name:'Student Lounge', meta:'64% Moderate', pct:64, color:'#FF9F0A', dot:'dot-mod', tag:'Tables Opening', vibes:'all public', title:'Student Lounge — Easing to 64%', desc:'Several study groups packing up after afternoon classes.' }},
-      {{ id:'A3.06', loc:'Gedung Baru · F03', name:'Room A3.06', meta:'Now Open! · Chill', pct:12, color:'#35C9E8', dot:'dot-free', tag:'Just Freed Up', vibes:'all focus group', title:'Room A3.06 — Newly available at 16:15!', desc:'DDP 1 finished—fresh cold room ready for lock-in study.' }},
+      {{ id:'A3.06', loc:'Gedung Baru · F03', name:'Room A3.06', meta:'Now Open! · Chill', pct:12, color:'#35C9E8', dot:'dot-free', tag:'Just Freed Up', vibes:'all focus group', title:'Room A3.06 — Newly available!', desc:'DDP 1 finished—fresh cold room ready for lock-in study.' }},
       {{ id:'Lab A1.01', loc:'Gedung Baru · F01', name:'Lab A1.01', meta:'Ending Soon · 25m', pct:68, color:'#FF9F0A', dot:'dot-mod', tag:'Free at 16:40', vibes:'all lab', title:'Lab A1.01 — Wrapping up soon', desc:'Only 25 minutes left on the current lab block.' }}
     ],
     [
@@ -2078,7 +2284,7 @@ setInterval(() => {{
                  <span style="background:rgba(40,86,166,0.3);border:1px solid rgba(53,201,232,0.35);color:#BAE6FD;padding:3px 9px;border-radius:999px;">Open Tables</span>
                  <span style="background:rgba(48,209,88,0.14);border:1px solid rgba(48,209,88,0.35);color:#4ADE80;padding:3px 9px;border-radius:999px;">Updated 2m ago</span>
                </div>`,
-      tip: 'Open Public Areas above to view hourly trends and test the Report popup.'
+      tip: 'Open Public Areas above to view hourly trends and drop quick vibe reactions.'
     }},
     {{
       kicker: '03 / YOLOv8 AI VISION MODULE',
@@ -2268,6 +2474,8 @@ setInterval(() => {{
     bounceChilly();
   }}
 
+  syncTimelineClocks();
+  setInterval(syncTimelineClocks, 15000);
   renderGrid();
   renderFloors();
   selectTour(0, null);
@@ -2278,6 +2486,7 @@ setInterval(() => {{
     components.html(interactive_deck, height=588, scrolling=False)
 
     st.write("")
+    # 3 Kartu KPI Activity Ring di bagian bawah Overview
     k1, k2, k3 = st.columns(3)
     with k1:
         render_ring_kpi("Available", total_available, total_spaces, f"{cls_available} classrooms & labs open", "#35C9E8")
@@ -2286,7 +2495,9 @@ setInterval(() => {{
     with k3:
         render_ring_kpi("Occupied / Full", total_occupied, total_spaces, f"{cls_occupied} active classes · {pub_full} full zone", "#FF453A")
 
-# ================= PAGE 2: SPACE DIRECTORY =================
+# ==============================================================================
+# HALAMAN 2: DIRECTORY (Floor Radar + Spotlight + Chilly Live Reaction)
+# ==============================================================================
 elif st.session_state.page == "DIRECTORY":
     st.markdown("""
 <div class="page-eyebrow">Space Directory</div>
@@ -2296,6 +2507,7 @@ elif st.session_state.page == "DIRECTORY":
 
     st.write("")
 
+    # Strip Floor Radar
     radar_items = []
     for code, info in ruang_kelas.items():
         r_cls = "radar-free" if info["status"] == "AVAILABLE" else "radar-busy"
@@ -2306,15 +2518,30 @@ elif st.session_state.page == "DIRECTORY":
 <div class="radar-strip">{"".join(radar_items)}</div>
 """, unsafe_allow_html=True)
 
+    # Panel Spotlight Search + Chilly Live Reaction
     with st.container(border=True):
-        st.markdown("""
+        # Hitung pratinjau cepat untuk reaksi Chilly
+        q_preview = st.session_state.spotlight_input.lower().strip()
+        preview_matches = [
+            c for c, i in ruang_kelas.items()
+            if not q_preview or q_preview in c.lower() or q_preview in i["source"].lower() or q_preview in i["room_type"].lower() or q_preview in i["floor"].lower()
+        ]
+        if len(preview_matches) == 0:
+            c_mood, c_say = "confused", "404 · Zero rooms matched—try clearing!"
+        elif len(preview_matches) <= 2:
+            c_mood, c_say = "scan", f"Locked onto {len(preview_matches)} target spot(s)"
+        else:
+            c_mood, c_say = "cool", f"{cls_available} chill spots open right now ✦"
+
+        st.markdown(f"""
 <div class="spotlight-top">
 <span class="spotlight-label">
-<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#35C9E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-<circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-</svg>
 Spotlight Room Search
 <span class="match-badge">LIVE FILTER</span>
+</span>
+<span class="chilly-react-box">
+{render_chilly_svg(c_mood, size=24)}
+<span class="chilly-react-txt">{c_say}</span>
 </span>
 </div>
 """, unsafe_allow_html=True)
@@ -2342,21 +2569,7 @@ Spotlight Room Search
             else:
                 zone_filter = st.selectbox("Zone", b_opts, label_visibility="collapsed", key="dir_zone_sb")
 
-        qj_cols = st.columns([0.85, 0.85, 0.85, 0.95, 0.95, 0.85, 2.2])
-        with qj_cols[0]:
-            st.button("✦ A6.01", key="qj_a601", on_click=set_search_query, args=("A6.01",))
-        with qj_cols[1]:
-            st.button("✦ Lab", key="qj_lab", on_click=set_search_query, args=("Lab",))
-        with qj_cols[2]:
-            st.button("✦ DDP 1", key="qj_ddp", on_click=set_search_query, args=("DDP 1",))
-        with qj_cols[3]:
-            st.button("✦ Floor 02", key="qj_f02", on_click=set_search_query, args=("FLOOR 02",))
-        with qj_cols[4]:
-            st.button("✦ Audit", key="qj_aud", on_click=set_search_query, args=("Auditorium",))
-        with qj_cols[5]:
-            if query.strip():
-                st.button("✕ Clear", key="qj_clear", on_click=set_search_query, args=("",))
-
+        
         t_col1, t_col2, _ = st.columns([1.15, 1.55, 2.0])
         with t_col1:
             only_avail = st.toggle("Available only", value=False)
@@ -2365,6 +2578,7 @@ Spotlight Room Search
 
     st.write("")
 
+    # Logika penyaringan ruangan
     filtered_items = []
     for code, info in ruang_kelas.items():
         q = query.lower().strip()
@@ -2387,10 +2601,11 @@ Spotlight Room Search
     st.markdown(f'<div class="section-label" style="margin-bottom:0.8rem;">Showing {len(filtered_items)} of {len(ruang_kelas)} spaces · Pinned rooms appear first</div>', unsafe_allow_html=True)
 
     if not filtered_items:
-        st.markdown("""
+        st.markdown(f"""
 <div style="background:rgba(20,25,38,0.75); border:1px solid rgba(255,255,255,0.09); border-radius:20px; padding:2.2rem; text-align:center;">
+<div style="margin-bottom:10px;">{render_chilly_svg("confused", size=48)}</div>
 <div class="dir-name">No matching spaces found</div>
-<div class="dir-sub" style="margin-top:6px;">Tap ✕ Clear above or switch back to All Spaces.</div>
+<div class="dir-sub" style="margin-top:6px;">Chilly checked every floor—tap ✕ Clear above or switch back to All Spaces.</div>
 </div>
 """, unsafe_allow_html=True)
     else:
@@ -2445,27 +2660,30 @@ Spotlight Room Search
                             toggle_pin(code)
                             st.rerun()
 
-# ================= PAGE 3: PUBLIC AREAS =================
+# ==============================================================================
+# HALAMAN 3: PUBLIC AREAS (Chilly Vibe Mood + Quick Reactions + Popular Times)
+# ==============================================================================
 elif st.session_state.page == "PUBLIC AREAS":
     st.markdown("""
 <div class="page-eyebrow">Public Zones</div>
 <h1 class="page-heading">Canteen & Lounge.</h1>
-<div class="page-sub">Glanceable live crowd status, hourly trends, and recent student pings—tap Report when you're there.</div>
+<div class="page-sub">Glanceable live crowd status, hourly trends, quick student reactions, and 2-second crowd reports.</div>
 """, unsafe_allow_html=True)
 
     st.write("")
     p_cols = st.columns(2, gap="large")
 
+    # Pemetaan warna + ekspresi maskot Chilly berdasarkan kepadatan area publik
     color_map = {
-        "AVAILABLE": ("tag-available", "#35C9E8"),
-        "MODERATE": ("tag-moderate", "#FF9F0A"),
-        "FULL": ("tag-occupied", "#FF453A"),
+        "AVAILABLE": ("tag-available", "#35C9E8", "cool"),
+        "MODERATE": ("tag-moderate", "#FF9F0A", "sweat"),
+        "FULL": ("tag-occupied", "#FF453A", "panic"),
     }
 
     for idx, (name, info) in enumerate(area_umum.items()):
         with p_cols[idx]:
             with st.container(border=True):
-                t_cls, bar_color = color_map[info["status"]]
+                t_cls, bar_color, mood = color_map[info["status"]]
                 tags_html = "".join([f'<span class="vibe-chip">{t}</span>' for t in info["vibe_tags"]])
 
                 bars_html = ""
@@ -2482,13 +2700,17 @@ elif st.session_state.page == "PUBLIC AREAS":
                     for t, msg in info["pings"]
                 ])
 
+                # Header kartu dilengkapi avatar Chilly yang ekspresinya ikut berubah
                 st.markdown(f"""
 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.35rem;">
 <span class="dir-sub" style="margin:0;">{info['category']}</span>
 <span class="tag {t_cls}">● {info['status'].title()}</span>
 </div>
 <div class="occ-hero">
-<div class="dir-name" style="font-size:1.55rem;">{name.title()}</div>
+<div style="display:flex; align-items:center; gap:12px;">
+<div class="vibe-avatar-badge">{render_chilly_svg(mood, size=30)}</div>
+<div class="dir-name" style="font-size:1.5rem;">{name.title()}</div>
+</div>
 <div class="occ-big">{info['occupancy']}%</div>
 </div>
 <div class="occ-track">
@@ -2511,15 +2733,28 @@ elif st.session_state.page == "PUBLIC AREAS":
 </div>
 """, unsafe_allow_html=True)
 
+                # Baris 3 tombol reaksi cepat Gen-Z (Worth it / Cold AC / Skip)
+                rx = info["reactions"]
+                rc1, rc2, rc3 = st.columns(3)
+                with rc1:
+                    st.button(f"🔥 Worth it ({rx['worth']})", key=f"react_worth_{name}", on_click=react_public, args=(name, "worth", "🔥 Worth the walk"))
+                with rc2:
+                    st.button(f"❄️ Cold AC ({rx['ac']})", key=f"react_ac_{name}", on_click=react_public, args=(name, "ac", "❄️ AC Freezing"))
+                with rc3:
+                    st.button(f"💀 Skip ({rx['skip']})", key=f"react_skip_{name}", on_click=react_public, args=(name, "skip", "💀 Skip for now"))
+
+                st.write("")
                 if st.button(f"Report Live Condition · {name.title()}", key=f"btn_open_pub_{name}"):
                     open_public_report_dialog(name)
 
-# ================= PAGE 4: AI VISION =================
+# ==============================================================================
+# HALAMAN 4: AI VISION (Cyber-Visor Chilly + HUD Simulation + Techno Terminal)
+# ==============================================================================
 elif st.session_state.page == "AI VISION":
     st.markdown("""
 <div class="page-eyebrow">Computer Vision</div>
 <h1 class="page-heading">AI Vision Monitoring.</h1>
-<div class="page-sub">Switch target camera zone below, run the live HUD simulation, or preview an uploaded snapshot.</div>
+<div class="page-sub">Switch target camera zone below, run the live YOLOv8 HUD simulation, or preview an uploaded snapshot.</div>
 """, unsafe_allow_html=True)
 
     st.write("")
@@ -2559,24 +2794,23 @@ elif st.session_state.page == "AI VISION":
     -webkit-font-smoothing: antialiased;
     overflow: hidden;
   }}
-  .ai-grid {{
-    display: grid; grid-template-columns: 2.05fr 1fr; gap: 16px; width: 100%;
-  }}
+  .ai-grid {{ display: grid; grid-template-columns: 2.05fr 1fr; gap: 16px; width: 100%; }}
   @media (max-width: 780px) {{ .ai-grid {{ grid-template-columns: 1fr; }} }}
   .viewport {{
-    position: relative; height: 360px; border-radius: 22px; overflow: hidden;
+    position: relative; height: 392px; border-radius: 22px; overflow: hidden;
     background:
       radial-gradient(circle at 50% 45%, rgba(40, 86, 166, 0.22) 0%, rgba(8, 12, 21, 0.96) 72%),
       linear-gradient(rgba(53, 201, 232, 0.06) 1px, transparent 1px),
       linear-gradient(90deg, rgba(53, 201, 232, 0.06) 1px, transparent 1px);
     background-size: 100% 100%, 28px 28px, 28px 28px;
     border: 1px solid rgba(53, 201, 232, 0.35);
-    padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+    padding: 15px 18px; display: flex; flex-direction: column; justify-content: space-between;
   }}
   .vp-top, .vp-bot {{
     position: relative; z-index: 5; display: flex; justify-content: space-between; align-items: center;
     font-size: 12px; font-weight: 600;
   }}
+  .vp-cam-wrap {{ display: flex; align-items: center; gap: 8px; }}
   .mono {{ font-family: "SF Mono", ui-monospace, Menlo, monospace; font-variant-numeric: tabular-nums; }}
   .cyan {{ color: #5CE1FF; }}
   .steel {{ color: #8E98A8; }}
@@ -2587,9 +2821,9 @@ elif st.session_state.page == "AI VISION":
     box-shadow: 0 0 14px #35C9E8; top: 0; opacity: 0; z-index: 3;
   }}
   .viewport.running .scan-line {{ opacity: 0.9; animation: hudSweep 2.4s linear infinite; }}
-  @keyframes hudSweep {{ 0% {{ top: 8%; }} 100% {{ top: 92%; }} }}
+  @keyframes hudSweep {{ 0% {{ top: 10%; }} 100% {{ top: 82%; }} }}
 
-  .bbox-layer {{ position: absolute; inset: 44px 20px 44px 20px; z-index: 4; pointer-events: none; }}
+  .bbox-layer {{ position: absolute; inset: 46px 20px 72px 20px; z-index: 4; pointer-events: none; }}
   .bbox {{
     position: absolute; border: 1.5px solid #35C9E8; border-radius: 6px;
     background: rgba(53, 201, 232, 0.08); box-shadow: 0 0 12px rgba(53, 201, 232, 0.25);
@@ -2605,9 +2839,9 @@ elif st.session_state.page == "AI VISION":
 
   .center-cta {{
     position: relative; z-index: 6; text-align: center;
-    background: rgba(10, 14, 24, 0.8); backdrop-filter: blur(14px);
+    background: rgba(10, 14, 24, 0.82); backdrop-filter: blur(14px);
     border: 1px dashed rgba(53, 201, 232, 0.45); border-radius: 18px;
-    padding: 18px 22px; max-width: 380px; margin: auto; transition: opacity 0.25s ease;
+    padding: 18px 22px; max-width: 390px; margin: auto; transition: opacity 0.25s ease;
   }}
   .viewport.running .center-cta {{ opacity: 0; pointer-events: none; }}
 
@@ -2619,8 +2853,6 @@ elif st.session_state.page == "AI VISION":
     transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
   }}
   .sim-btn:hover {{ transform: translateY(-2px) scale(1.03); filter: brightness(1.08); }}
-  .sim-btn:active {{ transform: scale(0.93); }}
-
   .stop-btn {{
     display: none; background: rgba(255, 69, 58, 0.16);
     border: 1px solid rgba(255, 69, 58, 0.45); color: #FF6B81;
@@ -2628,20 +2860,32 @@ elif st.session_state.page == "AI VISION":
   }}
   .viewport.running .stop-btn {{ display: inline-block; }}
 
+  /* Live Techno Terminal Log Strip di bagian bawah viewport */
+  .term-strip {{
+    position: relative;
+    z-index: 6;
+    background: rgba(4, 7, 13, 0.88);
+    border: 1px solid rgba(53, 201, 232, 0.24);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-family: "SF Mono", ui-monospace, Menlo, monospace;
+    font-size: 10.5px;
+    color: #5CE1FF;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }}
+
   .telemetry {{
     background: rgba(20, 25, 38, 0.85); border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column;
-    justify-content: space-between; height: 360px;
+    justify-content: space-between; height: 392px;
   }}
   .t-hdr {{ font-size: 12px; font-weight: 600; color: #8E98A8; margin-bottom: 12px; }}
   .t-big {{ font-size: 46px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: #5CE1FF; margin-top: 4px; }}
-  .t-pill {{
-    display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 999px;
-    font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, 0.07); color: #D5DCE6;
-  }}
-  .t-pill.mod {{
-    background: rgba(255, 159, 10, 0.16); border: 1px solid rgba(255, 159, 10, 0.4); color: #FFB340;
-  }}
+  .t-pill {{ display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255, 255, 255, 0.07); color: #D5DCE6; }}
+  .t-pill.mod {{ background: rgba(255, 159, 10, 0.16); border: 1px solid rgba(255, 159, 10, 0.4); color: #FFB340; }}
   .t-meta {{ border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 12px; font-size: 12px; color: #8E98A8; line-height: 1.75; }}
 </style>
 </head>
@@ -2650,7 +2894,15 @@ elif st.session_state.page == "AI VISION":
   <div class="viewport" id="vp">
     <div class="scan-line"></div>
     <div class="vp-top">
-      <span class="mono cyan">CAM_01 · {target_area.title()}</span>
+      <div class="vp-cam-wrap">
+        <svg width="20" height="20" viewBox="0 0 16 16" shape-rendering="crispEdges">
+          <rect x="7" y="1" width="2" height="2" fill="#C43249"/>
+          <rect x="2" y="4" width="12" height="8" fill="#35C9E8"/>
+          <rect x="3" y="5" width="10" height="6" fill="#060910"/>
+          <rect id="aiVisor" x="4" y="6" width="8" height="2" fill="#0EA5E9"/>
+        </svg>
+        <span class="mono cyan">CAM_01 · {target_area.title()}</span>
+      </div>
       <div>
         <span id="hudState" class="steel" style="margin-right:8px;">Standby</span>
         <button class="stop-btn" onclick="stopSim()">Stop Demo</button>
@@ -2660,17 +2912,23 @@ elif st.session_state.page == "AI VISION":
     <div class="bbox-layer" id="bboxLayer"></div>
 
     <div class="center-cta">
-      <div style="font-size:14px; font-weight:600; color:#FFFFFF; margin-bottom:6px;">UI HUD Preview Mode</div>
+      <div style="font-size:14px; font-weight:600; color:#FFFFFF; margin-bottom:6px;">Chilly Vision · HUD Preview</div>
       <div style="font-size:12.5px; color:#8E98A8; margin-bottom:14px; line-height:1.45;">
-        Test the live YOLOv8 bounding-box interface while the backend vision module is being developed.
+        Test the live YOLOv8 bounding-box interface & telemetry stream while the backend vision module is built.
       </div>
       <button class="sim-btn" onclick="startSim()">▶ Preview HUD Simulation</button>
     </div>
 
-    <div class="vp-bot steel">
-      <span>Model: YOLOv8 (UI Demo)</span>
-      <span>Filter: Person</span>
-      <span class="mono">Conf: {int(conf_threshold * 100)}%</span>
+    <div>
+      <div class="term-strip">
+        <span id="termLog">[READY] yolov8n.pt standby · awaiting stream...</span>
+        <span style="color:#30D158;">FPS: <span id="fpsVal">--</span></span>
+      </div>
+      <div class="vp-bot steel">
+        <span>Model: YOLOv8 (UI Demo)</span>
+        <span>Filter: Person</span>
+        <span class="mono">Conf: {int(conf_threshold * 100)}%</span>
+      </div>
     </div>
   </div>
 
@@ -2708,6 +2966,14 @@ elif st.session_state.page == "AI VISION":
     {{ l:79, t:54, w:11, h:35, c:84 }}
   ];
 
+  const LOGS = [
+    '[INIT] Loading YOLOv8n weights on Metal GPU...',
+    '[CAM_01] Stream locked · running person class filter',
+    '[DETECT] Bounding box locked · confidence > {int(conf_threshold * 100)}%',
+    '[SYNC] Updating live crowd index → Moderate',
+    '[OK] Telemetry synced to SpaceChill Dashboard ✦'
+  ];
+
   let simTimer = null;
 
   function startSim() {{
@@ -2717,10 +2983,13 @@ elif st.session_state.page == "AI VISION":
     const statusEl = document.getElementById('detStatus');
     const occEl = document.getElementById('detOcc');
     const hudState = document.getElementById('hudState');
+    const termLog = document.getElementById('termLog');
+    const fpsVal = document.getElementById('fpsVal');
 
     vp.classList.add('running');
     hudState.textContent = 'LIVE HUD DEMO';
     hudState.className = 'mono cyan';
+    document.getElementById('aiVisor').setAttribute('fill', '#30D158');
     layer.innerHTML = '';
 
     let step = 0;
@@ -2730,10 +2999,8 @@ elif st.session_state.page == "AI VISION":
         const b = DEMO_BOXES[step];
         const el = document.createElement('div');
         el.className = 'bbox';
-        el.style.left = b.l + '%';
-        el.style.top = b.t + '%';
-        el.style.width = b.w + '%';
-        el.style.height = b.h + '%';
+        el.style.left = b.l + '%'; el.style.top = b.t + '%';
+        el.style.width = b.w + '%'; el.style.height = b.h + '%';
         el.innerHTML = `<span class="bbox-lbl">PERSON ${{b.c}}%</span>`;
         layer.appendChild(el);
         requestAnimationFrame(() => el.classList.add('show'));
@@ -2741,6 +3008,9 @@ elif st.session_state.page == "AI VISION":
         const shownCount = step + 5;
         countEl.textContent = String(shownCount).padStart(2, '0');
         occEl.textContent = Math.min(100, Math.round((shownCount / 30) * 100)) + '%';
+        fpsVal.textContent = (28 + (step % 4)) + '.4';
+        termLog.textContent = LOGS[Math.min(LOGS.length - 1, Math.floor(step / 2))];
+
         if (shownCount >= 10) {{
           statusEl.textContent = '● Moderate';
           statusEl.className = 't-pill mod';
@@ -2760,18 +3030,19 @@ elif st.session_state.page == "AI VISION":
     document.getElementById('bboxLayer').innerHTML = '';
     document.getElementById('detCount').textContent = '--';
     document.getElementById('detOcc').textContent = '--';
+    document.getElementById('fpsVal').textContent = '--';
+    document.getElementById('termLog').textContent = '[READY] yolov8n.pt standby · awaiting stream...';
+    document.getElementById('aiVisor').setAttribute('fill', '#0EA5E9');
     const st = document.getElementById('detStatus');
-    st.textContent = 'Standby';
-    st.className = 't-pill';
+    st.textContent = 'Standby'; st.className = 't-pill';
     const hs = document.getElementById('hudState');
-    hs.textContent = 'Standby';
-    hs.className = 'steel';
+    hs.textContent = 'Standby'; hs.className = 'steel';
   }}
 </script>
 </body>
 </html>
 """
-        components.html(hud_sim_html, height=380, scrolling=False)
+        components.html(hud_sim_html, height=412, scrolling=False)
     else:
         v_left, v_right = st.columns([2.05, 1])
         with v_left:
@@ -2800,7 +3071,9 @@ elif st.session_state.page == "AI VISION":
 </div>
 """, unsafe_allow_html=True)
 
-# ================= 8. FOOTER =================
+# ==============================================================================
+# 8. FOOTER (Bagian penutup paling bawah web)
+# ==============================================================================
 st.markdown("""
 <div class="sys-footer">
 <span>SpaceChill · Fasilkom UI Campus Companion</span>
