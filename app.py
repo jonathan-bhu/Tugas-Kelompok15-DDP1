@@ -4,11 +4,13 @@ import html
 from datetime import datetime, timezone, timedelta
 import streamlit as st
 import streamlit.components.v1 as components
+import backend
 
 # 1. KONFIGURASI HALAMAN & HELPER DASAR
 # Mengatur judul tab browser, ikon, layout lebar, dan menyembunyikan sidebar bawaan.
 st.set_page_config(page_title="SpaceChill · Fasilkom UI", page_icon="🧊", layout="wide", initial_sidebar_state="collapsed")
 ss = st.session_state  # Shortcut untuk menyimpan data sementara selama sesi buka web
+backend.init_db()
 
 # md(): merapikan HTML multi-baris jadi 1 baris biar tidak salah dibaca Streamlit sebagai blok kode
 def md(h): st.markdown(" ".join(l.strip() for l in h.strip().splitlines()), unsafe_allow_html=True)
@@ -78,6 +80,44 @@ ss.setdefault("areas", {
     "Student Lounge": {"pct": 92, "tags": ["Busy Study Groups", "Outlets Full"], "react": [3, 18, 31], "hrs": [12, 20, 36, 60, 82, 90, 74, 55],
                        "pings": [["1m", "Colokan penuh, bawa power bank"], ["6m", "Grup belajar Kalkulus lagi rame"], ["14m", "AC dingin banget, bawa jaket"]]},
 })
+
+# Memuat laporan terakhir dari database saat aplikasi dibuka
+for area_name, area_data in ss.areas.items():
+    latest = backend.get_latest_report(area_name)
+    if latest:
+        area_data["pct"] = latest["occupancy"]
+        area_data["tags"] = latest["tags"]
+    # Memuat kembali pesan laporan terbaru
+    recent = backend.get_recent_reports(area_name, limit=4)
+    # saved_pings = [
+    #     ["now", report["message"]]
+    #     for report in recent
+    #     if report["message"].strip()
+    # ]
+saved_pings = []
+
+for report in recent:
+    if report["message"].strip():
+        # Menghitung selisih waktu laporan dengan waktu sekarang
+        report_time = datetime.fromisoformat(report["created_at"])
+        minutes_ago = max(
+            0,
+            int((wib() - report_time).total_seconds() // 60)
+        )
+
+        # Mengubah selisih waktu menjadi label
+        if minutes_ago < 1:
+            time_label = "now"
+        elif minutes_ago < 60:
+            time_label = f"{minutes_ago}m"
+        else:
+            time_label = f"{minutes_ago // 60}h"
+
+        # Masukkan hanya laporan yang memiliki pesan
+        saved_pings.append([time_label, report["message"]])
+
+if saved_pings:
+    area_data["pings"] = saved_pings
 
 # 4. GLOBAL CSS (TEMA APPLE OBSIDIAN, FONT SF PRO, GLASS SEARCH BAR, LAYOUT)
 CSS = """
@@ -346,7 +386,14 @@ fr();tl();setInterval(fr,50);setInterval(tl,600);</script>"""
 # 6. CALLBACK TOMBOL & MODAL POP-UP (@st.dialog)
 def go(p): ss.page = p                      # Pindah halaman saat tombol CTA diklik
 def toggle_fav(c): ss.favs = ss.favs ^ {c}  # Tambah/hapus ruangan dari daftar pin (★)
-def bump(n, i): ss.areas[n]["react"][i] += 1  # Tambah angka reaksi (Worth it / Cold AC / Skip)
+# def bump(n, i): ss.areas[n]["react"][i] += 1  # Tambah angka reaksi (Worth it / Cold AC / Skip)
+def bump(n, i):
+    # Urutan reaction sesuai tombol di aplikasi
+    reaction_types = ["worth_it", "cold_ac", "skip"]
+    # Simpan reaction ke database
+    backend.add_reaction(n, reaction_types[i])
+    # Perbarui angka reaction di tampilan
+    ss.areas[n]["react"][i] += 1
 
 @st.dialog("Room Details")
 def room_dialog(code):
@@ -359,17 +406,58 @@ def room_dialog(code):
     a.button("Unpin ★" if code in ss.favs else "Pin ★", key="dpin", on_click=toggle_fav, args=(code,), use_container_width=True)
     b.button("Close", key="dclose", use_container_width=True)
 
+# @st.dialog("Report Live Condition")
+# def report_dialog(name):
+#     """Pop-up laporan keramaian 2 detik untuk memperbarui kartu Kantin/Lounge secara langsung."""
+#     a = ss.areas[name]
+#     pct = st.slider(f"How packed is {name} right now?", 0, 100, a["pct"])
+#     tags = st.multiselect("Campus tags", TAGS, default=a["tags"])
+#     ping = st.text_input("Short ping (optional)", max_chars=60, placeholder="e.g. Meja kosong di sisi kiri")
+#     if st.button("Send 2-second report", type="primary", use_container_width=True):
+#         a["pct"], a["tags"] = pct, tags
+#         if ping.strip(): a["pings"] = ([["now", ping.strip()]] + a["pings"])[:4]
+#         st.rerun()
+# yg diatas diganti dengan yg dibawah inih
 @st.dialog("Report Live Condition")
 def report_dialog(name):
-    """Pop-up laporan keramaian 2 detik untuk memperbarui kartu Kantin/Lounge secara langsung."""
+    """Menyimpan laporan kondisi area ke database."""
     a = ss.areas[name]
-    pct = st.slider(f"How packed is {name} right now?", 0, 100, a["pct"])
-    tags = st.multiselect("Campus tags", TAGS, default=a["tags"])
-    ping = st.text_input("Short ping (optional)", max_chars=60, placeholder="e.g. Meja kosong di sisi kiri")
-    if st.button("Send 2-second report", type="primary", use_container_width=True):
+    pct = st.slider(
+        f"How packed is {name} right now?",
+        0, 100, a["pct"]
+    )
+    tags = st.multiselect(
+        "Campus tags",
+        TAGS,
+        default=a["tags"]
+    )
+    ping = st.text_input(
+        "Short ping (optional)",
+        max_chars=60,
+        placeholder="e.g. Meja kosong di sisi kiri"
+    )
+    if st.button(
+        "Send 2-second report",
+        type="primary",
+        use_container_width=True
+    ):
+        # Simpan laporan ke database SQLite
+        backend.add_report(
+            area_name=name,
+            occupancy=pct,
+            tags=tags,
+            message=ping.strip()
+        )
+        # Perbarui tampilan aplikasi
         a["pct"], a["tags"] = pct, tags
-        if ping.strip(): a["pings"] = ([["now", ping.strip()]] + a["pings"])[:4]
+
+        if ping.strip():
+            a["pings"] = (
+                [["now", ping.strip()]] + a["pings"]
+            )[:4]
+        st.success("Report successfully saved!")
         st.rerun()
+
 
 # 7. KOMPONEN KARTU & 4 HALAMAN UTAMA
 def ring_card(tag, val, sub, pct, col):
@@ -448,12 +536,28 @@ def area_card(n, a):
     bars = "".join(f'<div class="col"><div class="bw"><div class="bar{" now" if i == now else ""}" style="height:{p if i == now else h}%"></div></div><em>{"Now" if i == now else HRS[i]}</em></div>' for i, h in enumerate(a["hrs"]))
     tags = "".join(f'<span class="tg">{html.escape(t)}</span>' for t in a["tags"])
     pings = "".join(f'<div class="pg"><b class="mono-code">{html.escape(t)}</b>{html.escape(s)}</div>' for t, s in a["pings"])
+    # Ambil jumlah reaction langsung dari database
+    reaction_counts = backend.get_reaction_counts(n)
     md(f'<div class="glass area a-{k}"><div class="ah"><div><div class="an">{n}</div><div class="big">{p}%<span class="vd">· {v}</span></div></div>{chilly(m, 56)}</div>'
        f'<div class="ob"><i style="width:{p}%"></i></div><div class="tgs">{tags}</div><div class="lb">Popular times</div><div class="pt">{bars}</div>'
        f'<div class="lb">Recent student pings</div>{pings}</div>')
+    # cols = st.columns(3)
+    # for i, lab in enumerate(["🔥 Worth it", "❄️ Cold AC", "💀 Skip"]):
+    #     cols[i].button(f'{lab} · {a["react"][i]}', key=f"re{n}{i}", on_click=bump, args=(n, i), use_container_width=True)
+    # diganti ama yg dibawah ini
     cols = st.columns(3)
-    for i, lab in enumerate(["🔥 Worth it", "❄️ Cold AC", "💀 Skip"]):
-        cols[i].button(f'{lab} · {a["react"][i]}', key=f"re{n}{i}", on_click=bump, args=(n, i), use_container_width=True)
+    reaction_types = ["worth_it", "cold_ac", "skip"]
+    labels = ["🔥 Worth it", "❄️ Cold AC", "💀 Skip"]
+    for i, lab in enumerate(labels):
+        count = reaction_counts[reaction_types[i]]
+        cols[i].button(
+            f"{lab} · {count}",
+            key=f"re{n}{i}",
+            on_click=bump,
+            args=(n, i),
+            use_container_width=True
+        )
+    
     if st.button(f"Report Live Condition · {n}", key=f"rp{n}", type="primary", use_container_width=True): report_dialog(n)
 
 def page_public():
