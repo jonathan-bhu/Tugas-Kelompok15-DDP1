@@ -71,7 +71,16 @@ ROOMS = [
     R("Lab 1101", "Labs", "Floor 11", 0, "DDP 1 (Lab)", "Free · 13:00", "08:00 DDP 1 (Lab)|11:00 DDP 1 (Lab)|13:00 Free"),
     R("Lab 1103", "Labs", "Floor 11", 1, "Free", "DDP 1 (Lab) · 15:00", "08:00 Free|10:00 MatDis 1|12:00 Free|15:00 DDP 1 (Lab)"),
 ]
-TAGS = ["Short Queue", "Open Tables", "Cold AC", "Busy Study Groups", "Outlets Full"]
+TAGS = [
+    "Short Queue",
+    "Open Tables",
+    "Cold AC",
+    "Busy Study Groups",
+    "Outlets Full",
+    "Group Work",
+    "Need a PC",
+    "Quiet Focus",
+]
 HRS = ["09", "10", "11", "12", "13", "14", "15", "16"]
 PAGES = ["Overview", "Room Directory", "Public Areas", "AI Vision"]
 CAMS = {"CAM 01 · Kantin Pacil": (28, 15), "CAM 02 · Student Lounge": (18, 16), "CAM 03 · Lobby Gedung Baru": (30, 9), "CAM 04 · Lab 1101": (24, 12)}
