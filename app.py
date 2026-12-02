@@ -5,6 +5,11 @@ from datetime import datetime, timezone, timedelta
 import streamlit as st
 import streamlit.components.v1 as components
 import backend
+import sys
+from pathlib import Path
+
+AI_KIT_PATH = Path(__file__).parent / "ai-kit"
+sys.path.insert(0, str(AI_KIT_PATH))
 
 # 1. KONFIGURASI HALAMAN & HELPER DASAR
 # Mengatur judul tab browser, ikon, layout lebar, dan menyembunyikan sidebar bawaan.
@@ -74,50 +79,63 @@ CAMS = {"CAM 01 · Kantin Pacil": (28, 15), "CAM 02 · Student Lounge": (18, 16)
 # Nilai awal state: halaman aktif, ruangan yang di-pin (★), dan status keramaian Kantin/Lounge.
 ss.setdefault("page", "Overview")
 ss.setdefault("favs", set())
+
+# Nilai awal state: data mock keramaian tiap area publik (persen, tag, reaksi, jam, ping) - Update baru
 ss.setdefault("areas", {
-    "Kantin Pacil": {"pct": 56, "tags": ["Short Queue", "Open Tables"], "react": [24, 6, 3], "hrs": [10, 22, 48, 78, 64, 40, 32, 38],
-                     "pings": [["2m", "Meja kosong banyak di sisi kiri"], ["9m", "Antrean bakso 5 orang, cepat kok"], ["17m", "Es teh sempat habis, udah restock"]]},
-    "Student Lounge": {"pct": 92, "tags": ["Busy Study Groups", "Outlets Full"], "react": [3, 18, 31], "hrs": [12, 20, 36, 60, 82, 90, 74, 55],
-                       "pings": [["1m", "Colokan penuh, bawa power bank"], ["6m", "Grup belajar Kalkulus lagi rame"], ["14m", "AC dingin banget, bawa jaket"]]},
+    "Kantin Pacil": {
+        "pct": 56,
+        "tags": ["Group Work", "Need a PC"],
+        "react": [24, 6, 3],
+        "hrs": [35, 42, 55, 70, 85, 65, 45, 30],
+        "pings": [["now", "Moderately busy"]]
+    },
+    "Student Lounge 1": {
+        "pct": 45,
+        "tags": ["Quiet Focus", "Cold AC"],
+        "react": [12, 18, 4],
+        "hrs": [20, 30, 45, 55, 60, 45, 35, 25],
+        "pings": [["now", "Some seats available"]]
+    },
+    "Student Lounge 5": {
+        "pct": 72,
+        "tags": ["Group Work", "Cold AC"],
+        "react": [8, 15, 9],
+        "hrs": [30, 45, 60, 75, 80, 65, 50, 35],
+        "pings": [["now", "Getting crowded"]]
+    }
 })
 
 # Memuat laporan terakhir dari database saat aplikasi dibuka
 for area_name, area_data in ss.areas.items():
     latest = backend.get_latest_report(area_name)
+
     if latest:
         area_data["pct"] = latest["occupancy"]
         area_data["tags"] = latest["tags"]
-    # Memuat kembali pesan laporan terbaru
+
+    # Memuat kembali pesan laporan terbaru untuk setiap area
     recent = backend.get_recent_reports(area_name, limit=4)
-    # saved_pings = [
-    #     ["now", report["message"]]
-    #     for report in recent
-    #     if report["message"].strip()
-    # ]
-saved_pings = []
+    saved_pings = []
 
-for report in recent:
-    if report["message"].strip():
-        # Menghitung selisih waktu laporan dengan waktu sekarang
-        report_time = datetime.fromisoformat(report["created_at"])
-        minutes_ago = max(
-            0,
-            int((wib() - report_time).total_seconds() // 60)
-        )
+    for report in recent:
+        if report["message"].strip():
+            report_time = datetime.fromisoformat(report["created_at"])
+            minutes_ago = max(
+                0,
+                int((wib() - report_time).total_seconds() // 60)
+            )
 
-        # Mengubah selisih waktu menjadi label
-        if minutes_ago < 1:
-            time_label = "now"
-        elif minutes_ago < 60:
-            time_label = f"{minutes_ago}m"
-        else:
-            time_label = f"{minutes_ago // 60}h"
+            if minutes_ago < 1:
+                time_label = "now"
+            elif minutes_ago < 60:
+                time_label = f"{minutes_ago}m"
+            else:
+                time_label = f"{minutes_ago // 60}h"
 
-        # Masukkan hanya laporan yang memiliki pesan
-        saved_pings.append([time_label, report["message"]])
+            saved_pings.append([time_label, report["message"]])
 
-if saved_pings:
-    area_data["pings"] = saved_pings
+    if saved_pings:
+        area_data["pings"] = saved_pings
 
 # 4. GLOBAL CSS (TEMA APPLE OBSIDIAN, FONT SF PRO, GLASS SEARCH BAR, LAYOUT)
 CSS = """
@@ -560,20 +578,31 @@ def area_card(n, a):
     
     if st.button(f"Report Live Condition · {n}", key=f"rp{n}", type="primary", use_container_width=True): report_dialog(n)
 
+# Halaman 3: Kartu Kantin Pacil & Student Lounge dengan grafik Popular Times, Recent Pings, & tombol reaksi - Update baru
 def page_public():
-    """Halaman 3: Menampilkan 2 kartu Public Areas berdampingan."""
-    md('<div class="sec big2">Canteen & Lounge.<span>live crowd, student pings, zero guessing</span></div>')
-    for c, (n, a) in zip(st.columns(2, gap="large"), ss.areas.items()):
-        with c: area_card(n, a)
+    """Display all three monitored public areas."""
+    md(
+        '<div class="sec big2">'
+        'Canteen & Lounge.'
+        '<span>live crowd, student pings, zero guessing</span>'
+        '</div>'
+    )
 
+    areas = list(ss.areas.items())
+
+    for i in range(0, len(areas), 2):
+        cols = st.columns(2, gap="large")
+
+        for col, (name, data) in zip(cols, areas[i:i + 2]):
+            with col:
+                area_card(name, data)
+
+# Halaman 4: Simulasi modul AI Vision (YOLOv8) dengan kamera deteksi orang, panel telemetri FPS & headcount - Update baru
 def page_vision():
-    """Halaman 4: Pemilih kamera & slider sensitivitas deteksi untuk AI Vision HUD."""
-    md('<div class="sec big2">AI Vision HUD<span>YOLOv8 occupancy tracking · simulated feed</span></div>')
-    c1, c2 = st.columns([2, 1.2], vertical_alignment="bottom")
-    cam = c1.selectbox("Active camera", list(CAMS))
-    th = c2.slider("Confidence threshold", 0.3, 0.9, 0.5, 0.05)
-    cap, n = CAMS[cam]
-    components.html(VIS.replace("__CAM__", cam).replace("__CAP__", str(cap)).replace("__N__", str(n)).replace("__TH__", str(th)), height=460)
+    """Display the actual YOLOv8 AI Vision module."""
+    from ai_page import render_ai_page
+
+    render_ai_page()
 
 # 8. KERANGKA UTAMA APLIKASI (INJEKSI CSS, BACKGROUND, NAVBAR, & ROUTER HALAMAN)
 md("<style>" + CSS + CH_CSS + "</style>")   # Pasang seluruh gaya tampilan

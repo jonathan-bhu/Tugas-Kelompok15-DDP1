@@ -81,13 +81,66 @@ def cetak_detail(baris):
         print(f"  {nama:16} n={mt['n']:3d}  MAE={mt['mae']:.2f}  bias={mt['bias']:+.2f}")
 
 
+def analisis_csv(ukuran):
+    """Analisis hasil CSV yang sudah ada tanpa menjalankan YOLO lagi."""
+    print(f"\nANALISIS BERDASARKAN KEPADATAN — imgsz={ukuran}")
+
+    for model in MODEL_BANDING:
+        jalur_csv = FOLDER / f"hasil_{Path(model).stem}_{ukuran}.csv"
+
+        if not jalur_csv.exists():
+            print(f"\n[{model}] File tidak ditemukan: {jalur_csv.name}")
+            continue
+
+        with open(jalur_csv, newline="", encoding="utf-8") as f:
+            pembaca = csv.DictReader(f)
+            baris = [
+                (
+                    r["nama_file"],
+                    int(r["jumlah_manual"]),
+                    int(r["jumlah_yolo"]),
+                    float(r["ms"]),
+                )
+                for r in pembaca
+            ]
+
+        if not baris:
+            print(f"\n[{model}] Tidak ada data.")
+            continue
+
+        print(f"\n{model} — {len(baris)} foto")
+
+        kelompok = metrik_per_kelompok(
+            [b[1] for b in baris],
+            [b[2] for b in baris],
+        )
+
+        for nama, metrik in kelompok.items():
+            print(
+                f"  {nama:16} "
+                f"n={metrik['n']:2d} "
+                f"MAE={metrik['mae']:.2f} "
+                f"bias={metrik['bias']:+.2f} "
+                f"<=2 org={metrik['dalam2']:.0f}%"
+            )
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", default=vision.MODEL_DEFAULT)
     ap.add_argument("--imgsz", type=int, default=vision.UKURAN_DEFAULT)
     ap.add_argument("--conf", type=float, default=vision.CONF_DEFAULT)
     ap.add_argument("--bandingkan", action="store_true", help="bandingkan nano, small, dan medium")
+    ap.add_argument(
+        "--analisis-csv",
+        action="store_true",
+        help="analisis hasil CSV yang sudah ada tanpa menjalankan YOLO",
+    )
     a = ap.parse_args()
+
+    if a.analisis_csv:
+        analisis_csv(a.imgsz)
+        return
 
     daftar = MODEL_BANDING if a.bandingkan else [a.model]
     ringkasan = []

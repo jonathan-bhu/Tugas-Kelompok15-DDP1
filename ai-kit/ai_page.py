@@ -63,19 +63,34 @@ def _proses_video(berkas, opsi, tiap_detik, maks):
 
 
 def _terapkan_ke_state(area, kapasitas, hasil):
-    """Simpan hasil + perbarui kartu area di app.py (status, okupansi, catatan, waktu)."""
+    """Save AI results and update the matching public-area card."""
     ok = vision.hitung_okupansi(hasil["jumlah"], kapasitas)
     hasil.update(area=area, kapasitas=kapasitas, **ok)
+
+    # Keep the complete AI result for the AI Vision telemetry panel.
     st.session_state[KUNCI_HASIL] = hasil
-    area_umum = st.session_state.get("area_umum", {})
-    if area in area_umum:
-        area_umum[area].update({
-            "status": ok["status"],
-            "occupancy": ok["persen"],
-            "note": f"AI estimate: {hasil['jumlah']} people detected for {kapasitas} seats.",
-            "updated": f"{datetime.now():%H:%M} • AI Vision",
-        })
-        st.toast(f"{area} updated to {ok['status']} by AI Vision", icon="🤖")
+
+    # Update the shared public-area data used by app.py.
+    areas = st.session_state.get("areas", {})
+
+    if area in areas:
+        areas[area]["pct"] = ok["persen"]
+
+        waktu = datetime.now().strftime("%H:%M")
+        pesan = (
+            f"AI estimate: {hasil['jumlah']} people detected "
+            f"({ok['persen']}% occupancy)"
+        )
+
+        # Add the newest AI estimate without deleting previous pings.
+        areas[area]["pings"] = (
+            [[waktu, pesan]] + areas[area]["pings"]
+        )[:4]
+
+        st.toast(
+            f"{area} updated to {ok['status']} by AI Vision",
+            icon="🤖"
+        )
 
 
 # ------------------------------------------------------------------ tampilan
@@ -109,8 +124,12 @@ def _tampilkan_hasil():
 
 def _panel_input():
     zona_hasil = st.container()  # diisi di AKHIR, supaya memakai hasil dari klik pada run ini juga
-    area_umum = st.session_state.get("area_umum", {})
-    daftar_area = list(area_umum) or list(vision.KAPASITAS_AREA)
+    areas = st.session_state.get("areas", {})
+    daftar_area = list(areas) or [
+        "Kantin Pacil",
+        "Student Lounge 1",
+        "Student Lounge 5",
+    ]
 
     c1, c2 = st.columns(2)
     with c1:
@@ -120,9 +139,13 @@ def _panel_input():
 
     with st.expander("Detection settings"):
         nama_tampil = st.selectbox("Model", list(vision.MODEL_TERSEDIA))
-        detail = st.selectbox("Detail level", list(DETAIL))
+        detail = st.selectbox(
+            "Detail level",
+            list(DETAIL),
+            index=list(DETAIL.values()).index(vision.UKURAN_DEFAULT),
+        )
         conf = st.slider("Confidence threshold", 0.10, 0.80, vision.CONF_DEFAULT, 0.05)
-        kapasitas = st.number_input("Seat capacity of this area", 1, 1000, int(vision.KAPASITAS_AREA.get(area, 50)))
+        kapasitas = st.number_input("Seat capacity of this area", 1, 1000, int(vision.KAPASITAS_AREA.get(area.upper(), 50)))
         blur = st.toggle("Blur heads in output (privacy)", value=True)
 
     if mode == "Photo":
