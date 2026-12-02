@@ -16,3 +16,5 @@ Thumbs.db
 
 # File rahasia / API key
 .env
+# backend thingy sambungin ama backend file
+spacechill.db
