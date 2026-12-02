@@ -26,7 +26,11 @@ UKURAN_DEFAULT = 640      # sisi input YOLO (px); 960/1280 lebih teliti untuk or
 MAKS_SISI_GAMBAR = 1920   # foto HP yang lebih besar diperkecil dulu supaya tidak buang waktu
 
 # TODO: ukur kapasitas kursi ASLI (hitung manual) lalu ganti angka PLACEHOLDER ini.
-KAPASITAS_AREA = {"KANTIN PACIL": 120, "STUDENT LOUNGE": 40}
+KAPASITAS_AREA = {
+    "KANTIN PACIL": 120,
+    "STUDENT LOUNGE 1": 40,
+    "STUDENT LOUNGE 5": 40
+}
 
 # Status berdasarkan okupansi (persen) = orang / kapasitas kursi * 100
 AMBANG_MODERATE = 40      # < 40%        -> AVAILABLE

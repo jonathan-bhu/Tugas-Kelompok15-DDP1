@@ -50,6 +50,28 @@ class TestOkupansi(unittest.TestCase):
         s = lambda n: vision.hitung_okupansi(n, 100)["status"]
         self.assertEqual([s(39), s(40), s(80), s(81)], ["AVAILABLE", "MODERATE", "MODERATE", "FULL"])
 
+    def test_batas_status_kapasitas_40(self):
+        hasil = [
+            vision.hitung_okupansi(n, 40)
+            for n in [15, 16, 32, 33]
+        ]
+
+        self.assertEqual(
+            [h["persen"] for h in hasil],
+            [38, 40, 80, 82]
+        )
+        self.assertEqual(
+            [h["status"] for h in hasil],
+            ["AVAILABLE", "MODERATE", "MODERATE", "FULL"]
+        )
+
+    def test_kapasitas_student_lounge(self):
+        kapasitas = vision.KAPASITAS_AREA["STUDENT LOUNGE 1"]
+        hasil = vision.hitung_okupansi(20, kapasitas)
+
+        self.assertEqual(hasil["persen"], 50)
+        self.assertEqual(hasil["status"], "MODERATE")
+
     def test_melebihi_kapasitas(self):
         h = vision.hitung_okupansi(150, 100)
         self.assertEqual((h["persen"], h["persen_asli"], h["status"]), (100, 150, "FULL"))

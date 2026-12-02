@@ -10,11 +10,14 @@ Jalankan dari folder utama repo:
 """
 import argparse
 import csv
+import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import vision
 
 FOLDER = Path(__file__).resolve().parent.parent / "data" / "uji_akurasi"
+FOLDER_GAMBAR = FOLDER / "images"
 MODEL_BANDING = ["yolov8n.pt", "yolov8s.pt", "yolov8m.pt"]
 
 
@@ -46,7 +49,10 @@ def metrik_per_kelompok(manual, yolo):
 
 def baca_label():
     with open(FOLDER / "label_manual.csv", newline="", encoding="utf-8") as f:
-        return [(FOLDER / r["nama_file"].strip(), int(r["jumlah_manual"])) for r in csv.DictReader(f)]
+        return [
+            (FOLDER_GAMBAR / r["nama_file"].strip(), int(r["jumlah_manual"]))
+            for r in csv.DictReader(f)
+        ]
 
 
 def jalankan(model, ukuran, conf):
