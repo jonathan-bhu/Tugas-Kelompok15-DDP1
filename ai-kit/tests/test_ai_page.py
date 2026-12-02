@@ -111,6 +111,27 @@ class TestAIPage(unittest.TestCase):
         self.assertEqual(sesi.areas["Student Lounge 1"]["pct"], 92)
         self.assertEqual(sesi.areas["Student Lounge 5"]["pct"], 40)
 
+    def test_foto_tanpa_orang_memperbarui_area(self):
+        sesi = _sesi_awal()
+        berkas = SimpleNamespace(getvalue=_png_bytes, name="kosong.png")
+        halaman, _ = _muat_halaman(sesi, klik=True, berkas=berkas)
+
+        palsu = vision.HasilDeteksi(
+            0,
+            gambar=np.zeros((10, 10, 3), np.uint8),
+            waktu_ms=20.0,
+        )
+
+        with mock.patch("vision.hitung_orang", return_value=palsu):
+            halaman.render_ai_page()
+
+        kantin = sesi.areas["Kantin Pacil"]
+
+        self.assertEqual(kantin["pct"], 0)
+        self.assertIn("AI estimate: 0 people detected", kantin["pings"][0][1])
+        self.assertEqual(sesi["ai_hasil"]["jumlah"], 0)
+        self.assertEqual(sesi["ai_hasil"]["status"], "AVAILABLE")
+
     def test_video_pakai_median(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "v.avi"
