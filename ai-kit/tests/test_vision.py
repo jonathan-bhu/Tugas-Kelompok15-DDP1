@@ -69,7 +69,7 @@ class TestOkupansi(unittest.TestCase):
         kapasitas = vision.KAPASITAS_AREA["STUDENT LOUNGE 1"]
         hasil = vision.hitung_okupansi(20, kapasitas)
 
-        self.assertEqual(hasil["persen"], 50)
+        self.assertEqual(hasil["persen"], 40)
         self.assertEqual(hasil["status"], "MODERATE")
 
     def test_melebihi_kapasitas(self):

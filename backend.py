@@ -11,7 +11,11 @@ from contextlib import contextmanager
 # ==========================================
 
 DB_PATH = Path(__file__).with_name("spacechill.db")
-AREAS = ["Kantin Pacil", "Student Lounge"]
+AREAS = [
+    "Kantin Pacil",
+    "Student Lounge 1",
+    "Student Lounge 5",
+]
 REACTIONS = ["worth_it", "cold_ac", "skip"]
 
 @contextmanager

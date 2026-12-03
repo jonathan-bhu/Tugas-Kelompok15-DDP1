@@ -24,9 +24,22 @@ class _Sesi(dict):
 
 
 def _sesi_awal():
-    return _Sesi(area_umum={
-        "KANTIN PACIL": {"status": "MODERATE", "occupancy": 56, "note": "x", "updated": "-"},
-        "STUDENT LOUNGE": {"status": "FULL", "occupancy": 92, "note": "y", "updated": "-"},
+    return _Sesi(areas={
+        "Kantin Pacil": {
+            "pct": 56,
+            "tags": ["Short Queue", "Open Tables"],
+            "pings": [],
+        },
+        "Student Lounge 1": {
+            "pct": 92,
+            "tags": ["Busy Study Groups", "Outlets Full"],
+            "pings": [],
+        },
+        "Student Lounge 5": {
+            "pct": 40,
+            "tags": ["Cold AC"],
+            "pings": [],
+        },
     })
 
 
@@ -71,20 +84,53 @@ class TestAIPage(unittest.TestCase):
         halaman, _ = _muat_halaman(sesi, klik=False)
         halaman.render_ai_page()
         self.assertNotIn("ai_hasil", sesi)
-        self.assertEqual(sesi.area_umum["KANTIN PACIL"]["status"], "MODERATE")
+        self.assertEqual(sesi.areas["Kantin Pacil"]["pct"], 56)
 
     def test_foto_memperbarui_area(self):
         sesi = _sesi_awal()
         berkas = SimpleNamespace(getvalue=_png_bytes, name="a.png")
         halaman, st = _muat_halaman(sesi, klik=True, berkas=berkas)
-        palsu = vision.HasilDeteksi(100, gambar=np.zeros((10, 10, 3), np.uint8), waktu_ms=50.0)
+
+        palsu = vision.HasilDeteksi(
+            100,
+            gambar=np.zeros((10, 10, 3), np.uint8),
+            waktu_ms=50.0,
+        )
+
         with mock.patch("vision.hitung_orang", return_value=palsu):
             halaman.render_ai_page()
-        kantin = sesi.area_umum["KANTIN PACIL"]             # 100 / 120 kursi = 83% -> FULL
-        self.assertEqual((kantin["status"], kantin["occupancy"]), ("FULL", 83))
-        self.assertIn("AI Vision", kantin["updated"])
+
+        kantin = sesi.areas["Kantin Pacil"]
+
+        # 100 / 230 seats = 43% -> MODERATE
+        self.assertEqual(kantin["pct"], 43)
+        self.assertIn("AI estimate:", kantin["pings"][0][1])
         self.assertEqual(sesi["ai_hasil"]["jumlah"], 100)
-        self.assertEqual(sesi.area_umum["STUDENT LOUNGE"]["status"], "FULL")   # area lain tidak disentuh
+
+        # Other areas must remain unchanged.
+        self.assertEqual(sesi.areas["Student Lounge 1"]["pct"], 92)
+        self.assertEqual(sesi.areas["Student Lounge 5"]["pct"], 40)
+
+    def test_foto_tanpa_orang_memperbarui_area(self):
+        sesi = _sesi_awal()
+        berkas = SimpleNamespace(getvalue=_png_bytes, name="kosong.png")
+        halaman, _ = _muat_halaman(sesi, klik=True, berkas=berkas)
+
+        palsu = vision.HasilDeteksi(
+            0,
+            gambar=np.zeros((10, 10, 3), np.uint8),
+            waktu_ms=20.0,
+        )
+
+        with mock.patch("vision.hitung_orang", return_value=palsu):
+            halaman.render_ai_page()
+
+        kantin = sesi.areas["Kantin Pacil"]
+
+        self.assertEqual(kantin["pct"], 0)
+        self.assertIn("AI estimate: 0 people detected", kantin["pings"][0][1])
+        self.assertEqual(sesi["ai_hasil"]["jumlah"], 0)
+        self.assertEqual(sesi["ai_hasil"]["status"], "AVAILABLE")
 
     def test_video_pakai_median(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -101,7 +147,7 @@ class TestAIPage(unittest.TestCase):
             halaman.render_ai_page()
         h = sesi["ai_hasil"]
         self.assertEqual((h["jumlah"], h["puncak"], h["seri"]), (30, 90, [20, 90, 30]))
-        self.assertEqual(sesi.area_umum["KANTIN PACIL"]["occupancy"], 25)      # 30 / 120
+        self.assertEqual(sesi.areas["Kantin Pacil"]["pct"], 13)
 
     def test_error_deteksi_tidak_mengubah_state(self):
         sesi = _sesi_awal()
@@ -110,7 +156,7 @@ class TestAIPage(unittest.TestCase):
         halaman.render_ai_page()                              # gambar rusak -> ValueError ditangkap halaman
         st.error.assert_called()
         self.assertNotIn("ai_hasil", sesi)
-        self.assertEqual(sesi.area_umum["KANTIN PACIL"]["status"], "MODERATE")
+        self.assertEqual(sesi.areas["Kantin Pacil"]["pct"], 56)
 
 
 if __name__ == "__main__":

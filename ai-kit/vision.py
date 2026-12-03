@@ -21,15 +21,15 @@ MODEL_TERSEDIA = {
 }
 MODEL_DEFAULT = "yolov8n.pt"
 KELAS_PERSON = 0          # di dataset COCO, kelas 0 = person
-CONF_DEFAULT = 0.30       # ambang keyakinan; lebih rendah = lebih banyak terdeteksi tapi lebih banyak salah
-UKURAN_DEFAULT = 640      # sisi input YOLO (px); 960/1280 lebih teliti untuk orang kecil/jauh tapi lebih lambat
+CONF_DEFAULT = 0.20       # ambang keyakinan; lebih rendah = lebih banyak terdeteksi tapi lebih banyak salah
+UKURAN_DEFAULT = 960      # sisi input YOLO (px); 960/1280 lebih teliti untuk orang kecil/jauh tapi lebih lambat
 MAKS_SISI_GAMBAR = 1920   # foto HP yang lebih besar diperkecil dulu supaya tidak buang waktu
 
-# TODO: ukur kapasitas kursi ASLI (hitung manual) lalu ganti angka PLACEHOLDER ini.
+
 KAPASITAS_AREA = {
-    "KANTIN PACIL": 120,
-    "STUDENT LOUNGE 1": 40,
-    "STUDENT LOUNGE 5": 40
+    "KANTIN PACIL": 230,
+    "STUDENT LOUNGE 1": 50,
+    "STUDENT LOUNGE 5": 100
 }
 
 # Status berdasarkan okupansi (persen) = orang / kapasitas kursi * 100
