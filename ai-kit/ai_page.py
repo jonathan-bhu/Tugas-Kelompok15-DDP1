@@ -17,6 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+import backend
 
 try:
     import vision
@@ -66,6 +67,13 @@ def _terapkan_ke_state(area, kapasitas, hasil):
     """Save AI results and update the matching public-area card."""
     ok = vision.hitung_okupansi(hasil["jumlah"], kapasitas)
     hasil.update(area=area, kapasitas=kapasitas, **ok)
+    # Simpan hasil AI Vision ke database
+    backend.add_report(
+        area_name=area,
+        occupancy=ok["persen"],
+        tags=["AI Vision"],
+        message=f"AI detected {hasil['jumlah']} people"
+    )
 
     # Keep the complete AI result for the AI Vision telemetry panel.
     st.session_state[KUNCI_HASIL] = hasil
