@@ -256,6 +256,157 @@ div[data-testid="stButton"] button[kind="primary"],div[data-testid="stButton"] b
 [role="dialog"]{background:rgba(10,16,28,.95)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:22px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 30px 90px rgba(0,0,0,.6)!important}
 @media(max-width:640px){.block-container{padding:.8rem .8rem 3rem}.chips{gap:4px}.chips span{font-size:.62rem;padding:.3rem .45rem}.big{font-size:2.1rem}.sec{font-size:1.25rem}.big2{font-size:1.7rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+/* ================= POLISH AI VISION WIDGETS (APPLE OBSIDIAN GLASS) ================= */
+
+/* Hapus ikon rantai bawaan Streamlit di samping judul & bulatan merah radio Photo/Video */
+[data-testid="stHeaderActionElements"]{display:none!important}
+[data-testid="stRadio"] label>div:first-child{display:none!important}
+
+/* Label kecil di atas widget (Monitored area, Input type, Input snapshot) */
+[data-testid="stSelectbox"] label p,[data-testid="stFileUploader"] label p,[data-testid="stRadio"]>label p{font-size:.82rem!important;font-weight:600!important;letter-spacing:.01em;color:#CBD5E1!important}
+
+/* 1. Kotak "Monitored area" (Kantin Pacil) & Multiselect -> Apple Frosted Glass (React Aria Streamlit baru & BaseWeb lama) */
+div[data-baseweb="select"],
+[data-testid="stSelectbox"] div[role="group"],
+[data-testid="stMultiSelect"] div[role="group"] {
+    min-height: 44px !important;
+    border-radius: 14px !important;
+    background: linear-gradient(135deg, rgba(255,255,255,.085) 0%, rgba(255,255,255,.025) 100%) !important;
+    backdrop-filter: blur(22px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+    border: 1px solid rgba(255,255,255,.16) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(255,255,255,.04), 0 8px 24px rgba(0,0,0,.3) !important;
+    padding: 2px 6px !important;
+    transition: border-color .22s, box-shadow .25s, transform .25s, background .24s !important;
+}
+div[data-baseweb="select"]:hover,
+[data-testid="stSelectbox"] div[role="group"]:hover,
+[data-testid="stSelectbox"] div[role="group"][data-hovered],
+[data-testid="stMultiSelect"] div[role="group"]:hover,
+[data-testid="stMultiSelect"] div[role="group"][data-hovered] {
+    background: linear-gradient(135deg, rgba(255,255,255,.135) 0%, rgba(53,201,232,.075) 100%) !important;
+    border-color: rgba(92,225,255,.52) !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.32), 0 12px 28px rgba(40,86,166,.26) !important;
+}
+div[data-baseweb="select"]:focus-within,
+[data-testid="stSelectbox"] div[role="group"]:focus-within,
+[data-testid="stSelectbox"] div[role="group"][data-focus-within],
+[data-testid="stSelectbox"] .react-aria-ComboBox[data-open] > div[role="group"],
+[data-testid="stMultiSelect"] div[role="group"]:focus-within,
+[data-testid="stMultiSelect"] div[role="group"][data-focus-within],
+[data-testid="stMultiSelect"] .react-aria-ComboBox[data-open] > div[role="group"] {
+    background: linear-gradient(135deg, rgba(20,34,60,.74), rgba(10,18,34,.88)) !important;
+    border-color: #5CE1FF !important;
+    transform: translateY(-1.5px) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.36), 0 0 0 3px rgba(53,201,232,.24), 0 14px 32px rgba(40,86,166,.38) !important;
+}
+div[data-baseweb="select"] *:not([data-baseweb="tag"]):not([data-baseweb="tag"] *),
+[data-testid="stSelectbox"] div[role="group"] *,
+[data-testid="stMultiSelect"] div[role="group"] *:not([data-tag]):not([data-tag] *) {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+div[data-baseweb="select"] span,
+div[data-baseweb="select"] input,
+div[data-baseweb="select"] div,
+[data-testid="stSelectbox"] div[role="group"] input,
+[data-testid="stMultiSelect"] div[role="group"] input {
+    color: #F8FAFC !important;
+}
+div[data-baseweb="select"] input:not([readonly]),
+[data-testid="stSelectbox"] div[role="group"] input:not([readonly]),
+[data-testid="stMultiSelect"] div[role="group"] input:not([readonly]) {
+    caret-color: #5CE1FF !important;
+}
+div[data-baseweb="select"] svg,
+[data-testid="stSelectbox"] div[role="group"] > button,
+[data-testid="stMultiSelect"] div[role="group"] > button {
+    color: #94A3B8 !important;
+    fill: #94A3B8 !important;
+    transition: color .2s, fill .2s !important;
+}
+[data-testid="stSelectbox"] div[role="group"]:hover > button,
+[data-testid="stSelectbox"] .react-aria-ComboBox[data-open] > div[role="group"] > button,
+[data-testid="stMultiSelect"] div[role="group"]:hover > button {
+    color: #5CE1FF !important;
+    fill: #5CE1FF !important;
+}
+span[data-baseweb="tag"],
+[data-testid="stMultiSelect"] [data-tag] {
+    background: rgba(53,201,232,.18) !important;
+    border: 1px solid rgba(92,225,255,.4) !important;
+    border-radius: 999px !important;
+    color: #F8FAFC !important;
+}
+/* Popover daftar pilihan (Kantin Pacil, Student Lounge 1, 5) -> Obsidian Glass */
+div[data-baseweb="popover"] > div,
+[data-testid="stSelectboxVirtualDropdown"],
+[data-testid="stMultiSelectDropdown"],
+ul[role="listbox"] {
+    background: rgba(9, 15, 28, .94) !important;
+    backdrop-filter: blur(24px) saturate(170%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+    border: 1px solid rgba(92,225,255,.28) !important;
+    border-radius: 14px !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 20px 50px rgba(0,0,0,.65) !important;
+    padding: 4px !important;
+}
+[data-testid="stSelectboxVirtualDropdown"] *,
+[data-testid="stMultiSelectDropdown"] * {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important;
+}
+[data-testid="stSelectboxVirtualDropdown"] [role="listbox"],
+[data-testid="stMultiSelectDropdown"] [role="listbox"] {
+    background: transparent !important;
+}
+[data-testid="stSelectboxVirtualDropdown"] li,
+ul[role="listbox"] li[role="option"],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"],
+[data-testid="stMultiSelectDropdown"] [role="option"] {
+    background: transparent !important;
+    border-radius: 10px !important;
+    color: #E2E8F0 !important;
+}
+[data-testid="stSelectboxVirtualDropdown"] [role="option"] [data-item-hl],
+[data-testid="stMultiSelectDropdown"] [role="option"] [data-item-hl] {
+    background: transparent !important;
+    border-radius: 10px !important;
+    color: #E2E8F0 !important;
+    transition: background .18s ease, color .18s ease !important;
+}
+[data-testid="stSelectboxVirtualDropdown"] li:hover,
+[data-testid="stSelectboxVirtualDropdown"] li[aria-selected="true"],
+ul[role="listbox"] li[role="option"]:hover,
+ul[role="listbox"] li[aria-selected="true"],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"]:hover [data-item-hl],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-hovered] [data-item-hl],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-focused] [data-item-hl],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][data-selected] [data-item-hl],
+[data-testid="stSelectboxVirtualDropdown"] [role="option"][aria-selected="true"] [data-item-hl],
+[data-testid="stMultiSelectDropdown"] [role="option"]:hover [data-item-hl],
+[data-testid="stMultiSelectDropdown"] [role="option"][data-hovered] [data-item-hl],
+[data-testid="stMultiSelectDropdown"] [role="option"][data-focused] [data-item-hl] {
+    background: linear-gradient(90deg, rgba(53,201,232,.24), rgba(47,124,246,.18)) !important;
+    color: #fff !important;
+}
+/* 2. Kotak "Detection settings" (Expander) -> Kaca Tipis Senada */
+[data-testid="stExpander"] details{border-radius:15px!important;border:1px solid rgba(255,255,255,.12)!important;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02))!important;backdrop-filter:blur(18px)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;overflow:hidden;transition:border-color .24s ease}
+[data-testid="stExpander"] details:hover{border-color:rgba(92,225,255,.38)!important}
+[data-testid="stExpander"] summary{padding:.75rem 1rem!important;color:#E2E8F0!important;font-weight:600!important}
+
+/* 3. Kotak "Input snapshot" -> Obsidian AI Dropzone */
+[data-testid="stFileUploaderDropzone"]{border-radius:18px!important;padding:1.25rem 1.4rem!important;border:1.5px dashed rgba(92,225,255,.34)!important;background:radial-gradient(65% 120% at 50% 0%,rgba(53,201,232,.11),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02))!important;backdrop-filter:blur(22px) saturate(165%)!important;-webkit-backdrop-filter:blur(22px) saturate(165%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 14px 36px rgba(0,0,0,.32)!important;transition:transform .28s cubic-bezier(.34,1.56,.64,1),border-color .25s,box-shadow .28s!important}
+[data-testid="stFileUploaderDropzone"]:hover{transform:translateY(-2px);border-color:#5CE1FF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 28px rgba(53,201,232,.2),0 18px 40px rgba(0,0,0,.4)!important}
+[data-testid="stFileUploaderDropzoneInstructions"] span,[data-testid="stFileUploaderDropzoneInstructions"] small{color:#94A3B8!important;font-family:"SF Mono",ui-monospace,monospace!important;font-size:.78rem!important}
+
+/* Tombol Upload di dalam dropzone jadi pil kaca cyan */
+[data-testid="stFileUploaderDropzone"] button{border-radius:999px!important;padding:.45rem 1.15rem!important;background:linear-gradient(180deg,rgba(53,201,232,.24),rgba(47,124,246,.2))!important;border:1px solid rgba(92,225,255,.5)!important;color:#F8FAFC!important;font-weight:600!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 16px rgba(53,201,232,.18)!important}
+[data-testid="stFileUploaderDropzone"] button:hover{background:linear-gradient(180deg,#3D8BFF,#2F7CF6)!important;border-color:#5CE1FF!important;box-shadow:0 0 22px rgba(47,124,246,.5)!important}
 """
 
 # 5. WIDGET HTML/JS INTERAKTIF (JAM WIB, PLAYGROUND, COMMAND DECK, AI VISION, BACKGROUND)
@@ -614,7 +765,7 @@ def page_vision():
     render_ai_page()
 
 # 8. KERANGKA UTAMA APLIKASI (INJEKSI CSS, BACKGROUND, NAVBAR, & ROUTER HALAMAN)
-md("<style>" + CSS + CH_CSS + "</style>")   # Pasang seluruh gaya tampilan
+md("<style>" + CSS + CH_CSS + "</style>")
 components.html(BG, height=0)               # Jalankan background interaktif di belakang layar
 
 # Top Navbar: rasio [1.2, 2.7, 1.5] memberi ruang cukup agar pil Jam WIB tidak pernah turun baris
