@@ -204,7 +204,7 @@ CSS = """
 [data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stHeader"]{background:transparent!important;position:relative;z-index:1}
 #MainMenu,footer,[data-testid="stToolbar"],[data-testid="stDecoration"],[data-testid="InputInstructions"],iframe[height="0"]{display:none!important}
 [data-testid="stElementContainer"]:has(iframe[height="0"]){display:none!important}
-.block-container{max-width:1240px;padding:.9rem 1.4rem 3.5rem}
+.block-container,[data-testid="stMainBlockContainer"]{max-width:1240px;padding:.9rem 1.4rem 5rem!important}
 ::selection{background:#35C9E8;color:#04070E}
 
 /* Paksa font Apple SF Pro di seluruh halaman & pop-up modal, kecuali ikon Material & kode mono */
@@ -451,6 +451,50 @@ ul[role="listbox"] li[aria-selected="true"],
 /* Tombol Upload di dalam dropzone jadi pil kaca cyan */
 [data-testid="stFileUploaderDropzone"] button{border-radius:999px!important;padding:.45rem 1.15rem!important;background:linear-gradient(180deg,rgba(53,201,232,.24),rgba(47,124,246,.2))!important;border:1px solid rgba(92,225,255,.5)!important;color:#F8FAFC!important;font-weight:600!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 0 16px rgba(53,201,232,.18)!important}
 [data-testid="stFileUploaderDropzone"] button:hover{background:linear-gradient(180deg,#3D8BFF,#2F7CF6)!important;border-color:#5CE1FF!important;box-shadow:0 0 22px rgba(47,124,246,.5)!important}
+/* Custom Footer Global */
+[data-testid="stMarkdownContainer"]:has(.sc-footer) {
+    margin-bottom: 0 !important;
+}
+.sc-footer {
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    padding: 18px 22px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+    border: 1px solid rgba(255,255,255,.1);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: .8rem;
+    color: #94A3B8;
+}
+.sc-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.sc-footer-brand b {
+    color: #F8FAFC;
+    font-size: .88rem;
+}
+.sc-footer-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+.sc-footer-pill {
+    font-size: .72rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.1);
+    color: #CBD5E1;
+}
 """
 
 # 5. WIDGET HTML/JS INTERAKTIF (JAM WIB, PLAYGROUND, COMMAND DECK, AI VISION, BACKGROUND)
@@ -972,6 +1016,21 @@ def page_vision():
     from ai_page import render_ai_page
 
     render_ai_page()
+def render_footer():
+    """Menampilkan footer global di bagian bawah setiap halaman."""
+    tahun = wib().year
+    md(
+        f'<div class="sc-footer">'
+        f'<div class="sc-footer-brand">{chilly("chill", 24)}'
+        f'<div><b>SpaceChill · Fasilkom UI</b><br>'
+        f'<span>© {tahun} Group 15 (DDP1) · Real-time Campus Space Radar</span></div></div>'
+        f'<div class="sc-footer-meta">'
+        f'<span class="sc-footer-pill">SLCM Schedules</span>'
+        f'<span class="sc-footer-pill">Live Pings · SQLite</span>'
+        f'<span class="sc-footer-pill">YOLOv8 Vision</span>'
+        f'</div>'
+        f'</div>'
+    )
 
 # 8. KERANGKA UTAMA APLIKASI (INJEKSI CSS, BACKGROUND, NAVBAR, & ROUTER HALAMAN)
 md("<style>" + CSS + CH_CSS + "</style>")
@@ -992,3 +1051,4 @@ with st.container(key="topnav"):
 md('<div class="hr"></div>')
 # Router: panggil fungsi halaman sesuai pilihan tab yang sedang aktif di navbar
 {"Overview": page_overview, "Room Directory": page_rooms, "Public Areas": page_public, "AI Vision": page_vision}[ss.page]()
+render_footer()
