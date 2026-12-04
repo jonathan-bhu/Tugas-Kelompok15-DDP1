@@ -56,21 +56,64 @@ def chilly(mood="chill", px=40):
             f'<g fill="{c}">{eyes}</g>{extra}<rect x="4" y="13.5" width="3" height="1.5" fill="{c}"/><rect x="9" y="13.5" width="3" height="1.5" fill="{c}"/></svg>')
 
 # 3. DATA MOCK KAMPUS (RUANGAN, JADWAL SLCM, KANTIN/LOUNGE, KAMERA AI)
-# R(): pembuat dictionary data ruangan ringkas agar tidak mengetik kunci berulang-ulang.
-def R(code, b, f, o, cur, nxt, sch):
-    return dict(code=code, b=b, f=f, open=o, cur=cur, nxt=nxt, sch=[s.split(" ", 1) for s in sch.split("|")])
+# # R(): pembuat dictionary data ruangan ringkas agar tidak mengetik kunci berulang-ulang.
+# def R(code, b, f, o, cur, nxt, sch):
+#     return dict(code=code, b=b, f=f, open=o, cur=cur, nxt=nxt, sch=[s.split(" ", 1) for s in sch.split("|")])
+def R(code, b, f, o=0, cur="Free", nxt="No upcoming class", sch=""):
+    return dict(
+        code=code,
+        b=b,
+        f=f,
+        open=o,
+        cur=cur,
+        nxt=nxt,
+        sch=[s.split(" ", 1) for s in sch.split("|") if s.strip()]
+    )
 
-ROOMS = [
-    R("A6.01", "Gedung Baru", "Floor 6", 1, "Free", "DDP 1 · 13:00", "08:00 MatDis 1|10:00 Kalkulus 1|11:30 Free|13:00 DDP 1|15:00 Free"),
-    R("A2.04", "Gedung Baru", "Floor 2", 0, "Kalkulus 1", "Free · 12:00", "08:00 DDP 1|10:00 Kalkulus 1|12:00 Free|14:00 MatDis 1"),
-    R("A6.03", "Gedung Baru", "Floor 6", 1, "Free", "MatDis 1 · 14:00", "08:00 Free|10:00 DDP 1|12:00 Free|14:00 MatDis 1"),
-    R("A3.02", "Gedung Baru", "Floor 3", 0, "MatDis 1", "Free · 11:30", "08:00 Kalkulus 1|10:00 MatDis 1|11:30 Free|13:00 DDP 1"),
-    R("Floor 01", "Gedung Lama", "Floor 1", 1, "Free", "Kalkulus 1 · 15:00", "08:00 Free|10:00 MatDis 1|13:00 Free|15:00 Kalkulus 1"),
-    R("Floor 02", "Gedung Lama", "Floor 2", 0, "DDP 1", "Free · 12:30", "08:00 MatDis 1|10:30 DDP 1|12:30 Free|14:00 Kalkulus 1"),
-    R("Auditorium", "Gedung Lama", "Floor 1", 0, "Kuliah Umum", "Free · 14:00", "09:00 Kuliah Umum|14:00 Free|16:00 Seminar"),
-    R("Lab 1101", "Labs", "Floor 11", 0, "DDP 1 (Lab)", "Free · 13:00", "08:00 DDP 1 (Lab)|11:00 DDP 1 (Lab)|13:00 Free"),
-    R("Lab 1103", "Labs", "Floor 11", 1, "Free", "DDP 1 (Lab) · 15:00", "08:00 Free|10:00 MatDis 1|12:00 Free|15:00 DDP 1 (Lab)"),
-]
+# ROOMS = [
+#     R("A6.01", "Gedung Baru", "Floor 6", 1, "Free", "DDP 1 · 13:00", "08:00 MatDis 1|10:00 Kalkulus 1|11:30 Free|13:00 DDP 1|15:00 Free"),
+#     R("A2.04", "Gedung Baru", "Floor 2", 0, "Kalkulus 1", "Free · 12:00", "08:00 DDP 1|10:00 Kalkulus 1|12:00 Free|14:00 MatDis 1"),
+#     R("A6.03", "Gedung Baru", "Floor 6", 1, "Free", "MatDis 1 · 14:00", "08:00 Free|10:00 DDP 1|12:00 Free|14:00 MatDis 1"),
+#     R("A3.02", "Gedung Baru", "Floor 3", 0, "MatDis 1", "Free · 11:30", "08:00 Kalkulus 1|10:00 MatDis 1|11:30 Free|13:00 DDP 1"),
+#     R("Floor 01", "Gedung Lama", "Floor 1", 1, "Free", "Kalkulus 1 · 15:00", "08:00 Free|10:00 MatDis 1|13:00 Free|15:00 Kalkulus 1"),
+#     R("Floor 02", "Gedung Lama", "Floor 2", 0, "DDP 1", "Free · 12:30", "08:00 MatDis 1|10:30 DDP 1|12:30 Free|14:00 Kalkulus 1"),
+#     R("Auditorium", "Gedung Lama", "Floor 1", 0, "Kuliah Umum", "Free · 14:00", "09:00 Kuliah Umum|14:00 Free|16:00 Seminar"),
+#     R("Lab 1101", "Labs", "Floor 11", 0, "DDP 1 (Lab)", "Free · 13:00", "08:00 DDP 1 (Lab)|11:00 DDP 1 (Lab)|13:00 Free"),
+#     R("Lab 1103", "Labs", "Floor 11", 1, "Free", "DDP 1 (Lab) · 15:00", "08:00 Free|10:00 MatDis 1|12:00 Free|15:00 DDP 1 (Lab)"),
+# ]
+ROOMS = []
+for room_name in backend.get_all_rooms():
+    code = backend.get_room_code(room_name)
+
+    if room_name.startswith("Lab"):
+        building = "Labs"
+        floor = "Laboratory"
+    elif "Auditorium" in room_name:
+        building = "Gedung Baru"
+        floor = "Auditorium"
+    else:
+        building = "Gedung Baru"
+        floor = f"Floor {code[1]}" if len(code) > 1 and code[1].isdigit() else "Other"
+
+    room = R(
+        code,
+        building,
+        floor
+    )
+
+    if not any(r["code"] == code for r in ROOMS):
+        ROOMS.append(room)
+
+# TAGS = [
+#     "Short Queue",
+#     "Open Tables",
+#     "Cold AC",
+#     "Busy Study Groups",
+#     "Outlets Full",
+#     "Group Work",
+#     "Need a PC",
+#     "Quiet Focus",
+# ]
 TAGS = [
     "Short Queue",
     "Open Tables",
@@ -80,6 +123,7 @@ TAGS = [
     "Group Work",
     "Need a PC",
     "Quiet Focus",
+    "AI Vision",
 ]
 HRS = ["09", "10", "11", "12", "13", "14", "15", "16"]
 PAGES = ["Overview", "Room Directory", "Public Areas", "AI Vision"]
@@ -565,24 +609,74 @@ fr();tl();setInterval(fr,50);setInterval(tl,600);</script>"""
 def go(p): ss.page = p                      # Pindah halaman saat tombol CTA diklik
 def toggle_fav(c): ss.favs = ss.favs ^ {c}  # Tambah/hapus ruangan dari daftar pin (★)
 # def bump(n, i): ss.areas[n]["react"][i] += 1  # Tambah angka reaksi (Worth it / Cold AC / Skip)
+# def bump(n, i):
+#     # Urutan reaction sesuai tombol di aplikasi
+#     reaction_types = ["worth_it", "cold_ac", "skip"]
+#     # Simpan reaction ke database
+#     backend.add_reaction(n, reaction_types[i])
+#     # Perbarui angka reaction di tampilan
+#     ss.areas[n]["react"][i] += 1
 def bump(n, i):
-    # Urutan reaction sesuai tombol di aplikasi
     reaction_types = ["worth_it", "cold_ac", "skip"]
-    # Simpan reaction ke database
     backend.add_reaction(n, reaction_types[i])
-    # Perbarui angka reaction di tampilan
-    ss.areas[n]["react"][i] += 1
+
+# @st.dialog("Room Details")
+# def room_dialog(code):
+#     """Pop-up rincian jadwal SLCM 1 hari penuh ketika tombol Details diklik."""
+#     r = next(x for x in ROOMS if x["code"] == code)
+#     s = "open" if r["open"] else "busy"
+#     rows = "".join(f'<div class="tr"><span class="mono-code">{t}</span><span class="mono-code">{c}</span></div>' for t, c in r["sch"])
+#     md(f'<div class="dh"><span class="mono-code rcode">{r["code"]}</span><span class="pill {s}">{"Open now" if r["open"] else "In class"}</span></div><div class="rm">{r["b"]} · {r["f"]}</div><div class="lb">Today · SLCM timetable</div>{rows}')
+#     a, b = st.columns(2)
+#     a.button("Unpin ★" if code in ss.favs else "Pin ★", key="dpin", on_click=toggle_fav, args=(code,), use_container_width=True)
+#     b.button("Close", key="dclose", use_container_width=True)
 
 @st.dialog("Room Details")
 def room_dialog(code):
-    """Pop-up rincian jadwal SLCM 1 hari penuh ketika tombol Details diklik."""
+    """Pop-up jadwal ruangan berdasarkan data SLCM di database."""
+
     r = next(x for x in ROOMS if x["code"] == code)
-    s = "open" if r["open"] else "busy"
-    rows = "".join(f'<div class="tr"><span class="mono-code">{t}</span><span class="mono-code">{c}</span></div>' for t, c in r["sch"])
-    md(f'<div class="dh"><span class="mono-code rcode">{r["code"]}</span><span class="pill {s}">{"Open now" if r["open"] else "In class"}</span></div><div class="rm">{r["b"]} · {r["f"]}</div><div class="lb">Today · SLCM timetable</div>{rows}')
+    status = backend.get_room_status(code)
+    schedules = backend.get_room_daily_schedule(code)
+
+    s = "open" if status["status"] == "Available" else "busy"
+
+    rows = ""
+
+    for item in schedules:
+        rows += (
+            f'<div class="tr">'
+            f'<span class="mono-code">{item["start_time"]}–{item["end_time"]}</span>'
+            f'<span>{item["course_name"]} · {item["class_name"]}</span>'
+            f'</div>'
+        )
+
+    if not rows:
+        rows = '<div class="tr">Tidak ada jadwal kuliah hari ini.</div>'
+
+    md(
+        f'<div class="dh">'
+        f'<span class="mono-code rcode">{r["code"]}</span>'
+        f'<span class="pill {s}">'
+        f'{"Open now" if status["status"] == "Available" else "In class"}'
+        f'</span></div>'
+        f'<div class="rm">{r["b"]} · {r["f"]}</div>'
+        f'<div class="lb">Today · SLCM timetable</div>'
+        f'{rows}'
+    )
+
     a, b = st.columns(2)
-    a.button("Unpin ★" if code in ss.favs else "Pin ★", key="dpin", on_click=toggle_fav, args=(code,), use_container_width=True)
+
+    a.button(
+        "Unpin ★" if code in ss.favs else "Pin ★",
+        key="dpin",
+        on_click=toggle_fav,
+        args=(code,),
+        use_container_width=True
+    )
+
     b.button("Close", key="dclose", use_container_width=True)
+
 
 # @st.dialog("Report Live Condition")
 # def report_dialog(name):
@@ -679,41 +773,156 @@ def page_overview():
     for c, k in zip(st.columns(3, gap="medium"), cards):
         with c: md(ring_card(*k))
 
+# def page_rooms():
+#     """Halaman 2: Spotlight Apple Glass Search Bar + filter gedung/toggle + grid 3 kolom ruangan."""
+#     with st.container(key="spot"):
+#         md(f'<div class="sh"><div class="stt">Spotlight Room Search<span class="live">LIVE FILTER</span></div><div class="cpill">{sum(r["open"] for r in ROOMS)} chill spots open right now ✦</div></div>')
+#         c1, c2 = st.columns([1.5, 1.6], vertical_alignment="center")
+#         q = c1.text_input("search", placeholder="Type room, floor, or course (A6.01, Lab, DDP 1)...", label_visibility="collapsed", key="q")
+#         f = c2.radio("filter", ["All Spaces", "Gedung Baru", "Gedung Lama", "Labs Only"], horizontal=True, label_visibility="collapsed", key="flt")
+#         t1, t2, _ = st.columns([1, 1.3, 2])
+#         av = t1.toggle("Available only")
+#         pf = t2.toggle("Pinned favorites only (★)")
+
+#     key = {"Gedung Baru": "Gedung Baru", "Gedung Lama": "Gedung Lama", "Labs Only": "Labs"}.get(f)
+#     rs = [r for r in ROOMS if (not key or r["b"] == key) and (not av or r["open"]) and (not pf or r["code"] in ss.favs)
+#           and q.lower().strip() in " ".join([r["code"], r["b"], r["f"], r["cur"], r["nxt"]] + [c for _, c in r["sch"]]).lower()]
+#     if not rs: md('<div class="glass empty">No room matches yet. Clear a filter or try "Lab" or "DDP 1".</div>')
+#     for i in range(0, len(rs), 3):
+#         for c, r in zip(st.columns(3), rs[i:i + 3]):
+#             with c:
+#                 s = "open" if r["open"] else "busy"
+#                 md(f'<div class="glass rc"><div class="rt"><span class="mono-code rcode">{r["code"]}</span><span class="pill {s}">{"Open" if r["open"] else "In class"}</span></div>'
+#                    f'<div class="rm">{r["b"]} · {r["f"]}</div><div class="rn"><span>Now</span>{r["cur"]}</div><div class="rn"><span>Next</span>{r["nxt"]}</div></div>')
+#                 a, b = st.columns([1, 2.2])
+#                 a.button("★" if r["code"] in ss.favs else "☆", key="f" + r["code"], on_click=toggle_fav, args=(r["code"],), use_container_width=True)
+#                 if b.button("Details", key="d" + r["code"], use_container_width=True): room_dialog(r["code"])
+
+# ganti dulu yg bagian page_rooms
+
 def page_rooms():
-    """Halaman 2: Spotlight Apple Glass Search Bar + filter gedung/toggle + grid 3 kolom ruangan."""
+    """Halaman 2: Room Directory dengan status dari database SLCM."""
+
+    # Ambil status terbaru setiap ruangan dari database
+    room_views = []
+
+    for r in ROOMS:
+        status = backend.get_room_status(r["code"])
+        next_class = backend.get_next_class(r["code"])
+
+        room_views.append({
+            **r,
+            "open": status["status"] == "Available",
+            "cur": status["course"] if status["course"] else "Free",
+            "nxt": (
+                f'{next_class["course"]} · {next_class["start_time"]}'
+                if next_class else "No more classes today"
+            ),
+            "end_time": status["end_time"]
+        })
+
+
     with st.container(key="spot"):
-        md(f'<div class="sh"><div class="stt">Spotlight Room Search<span class="live">LIVE FILTER</span></div><div class="cpill">{sum(r["open"] for r in ROOMS)} chill spots open right now ✦</div></div>')
+        md(f'<div class="sh"><div class="stt">Spotlight Room Search<span class="live">LIVE FILTER</span></div><div class="cpill">{sum(r["open"] for r in room_views)} chill spots open right now ✦</div></div>')
+
         c1, c2 = st.columns([1.5, 1.6], vertical_alignment="center")
-        q = c1.text_input("search", placeholder="Type room, floor, or course (A6.01, Lab, DDP 1)...", label_visibility="collapsed", key="q")
-        f = c2.radio("filter", ["All Spaces", "Gedung Baru", "Gedung Lama", "Labs Only"], horizontal=True, label_visibility="collapsed", key="flt")
+        q = c1.text_input(
+            "search",
+            placeholder="Type room, floor, or course (A6.01, Lab, DDP 1)...",
+            label_visibility="collapsed",
+            key="q"
+        )
+
+        f = c2.radio(
+            "filter",
+            ["All Spaces", "Gedung Baru", "Gedung Lama", "Labs Only"],
+            horizontal=True,
+            label_visibility="collapsed",
+            key="flt"
+        )
+
         t1, t2, _ = st.columns([1, 1.3, 2])
         av = t1.toggle("Available only")
         pf = t2.toggle("Pinned favorites only (★)")
 
-    key = {"Gedung Baru": "Gedung Baru", "Gedung Lama": "Gedung Lama", "Labs Only": "Labs"}.get(f)
-    rs = [r for r in ROOMS if (not key or r["b"] == key) and (not av or r["open"]) and (not pf or r["code"] in ss.favs)
-          and q.lower().strip() in " ".join([r["code"], r["b"], r["f"], r["cur"], r["nxt"]] + [c for _, c in r["sch"]]).lower()]
-    if not rs: md('<div class="glass empty">No room matches yet. Clear a filter or try "Lab" or "DDP 1".</div>')
+    key = {
+        "Gedung Baru": "Gedung Baru",
+        "Gedung Lama": "Gedung Lama",
+        "Labs Only": "Labs"
+    }.get(f)
+
+    rs = [
+        r for r in room_views
+        if (not key or r["b"] == key)
+        and (not av or r["open"])
+        and (not pf or r["code"] in ss.favs)
+        and q.lower().strip() in " ".join(
+            [r["code"], r["b"], r["f"], r["cur"], r["nxt"]]
+            + [c for _, c in r["sch"]]
+        ).lower()
+    ]
+
+    if not rs:
+        md('<div class="glass empty">No room matches yet. Clear a filter or try "Lab" or "DDP 1".</div>')
+
     for i in range(0, len(rs), 3):
         for c, r in zip(st.columns(3), rs[i:i + 3]):
             with c:
                 s = "open" if r["open"] else "busy"
-                md(f'<div class="glass rc"><div class="rt"><span class="mono-code rcode">{r["code"]}</span><span class="pill {s}">{"Open" if r["open"] else "In class"}</span></div>'
-                   f'<div class="rm">{r["b"]} · {r["f"]}</div><div class="rn"><span>Now</span>{r["cur"]}</div><div class="rn"><span>Next</span>{r["nxt"]}</div></div>')
+
+                md(
+                    f'<div class="glass rc"><div class="rt">'
+                    f'<span class="mono-code rcode">{r["code"]}</span>'
+                    f'<span class="pill {s}">{"Open" if r["open"] else "In class"}</span>'
+                    f'</div>'
+                    f'<div class="rm">{r["b"]} · {r["f"]}</div>'
+                    f'<div class="rn"><span>Now</span>{r["cur"]}</div>'
+                    f'<div class="rn"><span>Next</span>{r["nxt"]}</div></div>'
+                )
+
                 a, b = st.columns([1, 2.2])
-                a.button("★" if r["code"] in ss.favs else "☆", key="f" + r["code"], on_click=toggle_fav, args=(r["code"],), use_container_width=True)
-                if b.button("Details", key="d" + r["code"], use_container_width=True): room_dialog(r["code"])
+
+                a.button(
+                    "★" if r["code"] in ss.favs else "☆",
+                    key="f" + r["code"],
+                    on_click=toggle_fav,
+                    args=(r["code"],),
+                    use_container_width=True
+                )
+
+                if b.button("Details", key="d" + r["code"], use_container_width=True):
+                    room_dialog(r["code"])
+
 
 def area_card(n, a):
-    """Kartu Kantin Pacil & Student Lounge dengan warna aura adaptif, grafik Popular Times, & tombol reaksi."""
-    p = a["pct"]
+    """Kartu Kantin Pacil & Student Lounge."""
+
+    # Ambil laporan terbaru dari database
+    latest_report = backend.get_latest_report(n)
+
+    if latest_report:
+        p = latest_report["occupancy"]
+        current_tags = latest_report["tags"]
+    else:
+        p = a["pct"]
+        current_tags = a["tags"]
     k = "quiet" if p < 40 else "mod" if p < 75 else "full"
     v = {"quiet": "Ghost town, claim your throne", "mod": "Safe to pull up", "full": "Cooked, find another spot"}[k]
     m = {"quiet": "afk", "mod": "chill", "full": "overheat"}[k]
     now = min(max(wib().hour - 9, 0), 7)
     bars = "".join(f'<div class="col"><div class="bw"><div class="bar{" now" if i == now else ""}" style="height:{p if i == now else h}%"></div></div><em>{"Now" if i == now else HRS[i]}</em></div>' for i, h in enumerate(a["hrs"]))
-    tags = "".join(f'<span class="tg">{html.escape(t)}</span>' for t in a["tags"])
-    pings = "".join(f'<div class="pg"><b class="mono-code">{html.escape(t)}</b>{html.escape(s)}</div>' for t, s in a["pings"])
+    tags = "".join(
+    f'<span class="tg">{html.escape(t)}</span>'
+    for t in current_tags
+)
+    # Ambil laporan terbaru langsung dari database
+    recent_reports = backend.get_recent_reports(n, limit=4)
+    pings = "".join(
+        f'<div class="pg"><b class="mono-code">{report["created_at"][11:16]}</b>'
+        f'{html.escape(report["message"])}</div>'
+        for report in recent_reports
+        if report["message"].strip()
+    )
     # Ambil jumlah reaction langsung dari database
     reaction_counts = backend.get_reaction_counts(n)
     md(f'<div class="glass area a-{k}"><div class="ah"><div><div class="an">{n}</div><div class="big">{p}%<span class="vd">· {v}</span></div></div>{chilly(m, 56)}</div>'

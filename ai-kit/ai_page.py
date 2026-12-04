@@ -132,6 +132,7 @@ def _tampilkan_hasil():
 
 def _panel_input():
     zona_hasil = st.container()  # diisi di AKHIR, supaya memakai hasil dari klik pada run ini juga
+    # areas = st.session_state.get("areas", {})
     areas = st.session_state.get("areas", {})
     daftar_area = list(areas) or [
         "Kantin Pacil",

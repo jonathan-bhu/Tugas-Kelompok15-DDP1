@@ -1,0 +1,640 @@
+CSIM603183 - Analisis dan Perancangan Sistem Informasi (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+1	Kelas: Anaperancis A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10:00-11:40 (A6.01 (Ged Baru))
+Kamis, 11:00-11:50 (A6.10 (Ged Baru))
+Dr. Widia Resti Fitriani, S.Kom., M.Kom.
+2	Kelas: Anaperancis B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10:00-11:40 (A6.02 (Ged Baru))
+Kamis, 11:00-11:50 (A6.02 (Ged Baru))
+Dr. Nabila Clydea Harahap, S.Kom., M.Kom.
+3	Kelas: Anaperancis C	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 08:00-09:40 (A6.01 (Ged Baru))
+Kamis, 09:00-09:50 (A6.01 (Ged Baru))
+Puspa Indahati Sandhyaduhita, S.T., M.Sc., Ph.D.
+4	Kelas: Anaperancis D	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 08:00-09:40 (A2.09 (Ged Baru))
+Kamis, 09:00-09:50 (A2.09 (Ged Baru))
+Dr. Nabila Clydea Harahap, S.Kom., M.Kom.
+CSIE604284 - Analitika Media Sosial (3 SKS, Term 2); Kurikulum 06.00.12.01-2024
+5	Kelas: Anmedsos	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Rabu, 09:00-09:50 (A3.06 (Ged Baru))
+Jumat, 08:00-09:40 (A3.06 (Ged Baru))
+Satrio Baskoro Yudhoatmojo, S.Kom., M.T.I., Ph.D.
+CSIM603026 - Arsitektur & Pemrograman Aplikasi Perush. (4 SKS, Term 1); Kurikulum 06.00.12.01-2024
+6	Kelas: APAP A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (Lab A1.01+Lab A1.02 - Gabungan (Gd Baru))
+Selasa, 08:00-09:40 (A6.02 (Ged Baru))
+Kamis, 08:00-09:40 (A6.02 (Ged Baru))
+I Putu Edy Suardiyana Putra, S.Kom., M.Kom., Ph.D.
+7	Kelas: APAP B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (Lab A1.03 (Ged Baru))
+Selasa, 10:00-11:40 (A6.08 (Ged Baru))
+Kamis, 10:00-11:40 (A6.08 (Ged Baru))
+Satrio Baskoro Yudhoatmojo, S.Kom., M.T.I., Ph.D.
+8	Kelas: APAP C	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (Lab A1.04+Lab A3.02 -Gabungan (Gd. Baru))
+Selasa, 08:00-09:40 (A6.08 (Ged Baru))
+Kamis, 08:00-09:40 (A6.08 (Ged Baru))
+Muhammad Mishbah, S.Kom., M.Kom.
+Satrio Baskoro Yudhoatmojo, S.Kom., M.T.I., Ph.D.
+CSCE604174 - Basis Data Lanjut (3 SKS, Term 2); Kurikulum 06.00.12.01-2024
+9	Kelas: Banjut A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 15:00-15:50 (A6.08 (Ged Baru))
+Kamis, 14:00-15:40 (A6.08 (Ged Baru))
+Hendrie Gunawan, S.Kom., M.S.M.
+CSIM601251 - Dasar-Dasar Arsitektur Komputer (3 SKS, Term 2); Kurikulum 06.00.12.01-2024
+10	Kelas: DDAK	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 15.00-16.40 (A2.06 (Ged Baru) --- Lab Laptop)
+Kamis, 14.00-14.50 (A2.06 (Ged Baru) --- Lab Laptop)
+Prof. Dr. Ir. Petrus Mursanto, M.Sc., IPU
+CSIE604181 - Dasar-Dasar Audit SI (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+11	Kelas: DDASI	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13:00-14:40 (A5.03 (Ged Baru))
+Rabu, 14:00-14:50 (A5.03 (Ged Baru))
+Dr. Ave Adriana Pinem, S.Kom., M.Kom.
+CSGE601020 - Dasar-Dasar Pemrograman 1 (4 SKS, Term 1); Kurikulum 06.00.12.01-2024
+12	Kelas: DDP 1 A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10:00-11:40 (A3.06 (Ged Baru))
+Rabu, 10:00-11:40 (A3.06 (Ged Baru))
+Kamis, 13:00-14:40 (Lab A1.03 (Ged Baru))
+Ilma Alpha Mannix, M.Kom.
+Denny, S.Kom., M.I.T., Ph.D.
+13	Kelas: DDP 1 B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10.00-11.40 (A2.06 (Ged Baru) --- Lab Laptop)
+Rabu, 10.00-11.40 (A2.06 (Ged Baru) --- Lab Laptop)
+Kamis, 13.00-14.40 (Lab A1.01+Lab A1.02 - Gabungan (Gd Baru))
+Alfan Farizki Wicaksono, S.T., M.Sc., Ph.D.
+14	Kelas: DDP 1 C	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13.00-14.40 (A6.08 (Ged Baru))
+Rabu, 14.00-15.40 (A6.08 (Ged Baru))
+Kamis, 15.00-16.40 (Lab.1101/1103 --- PC 46 (Gd Lama))
+Ichlasul Affan, S.Kom., M.Kom.
+15	Kelas: DDP 1 D	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10.00-11.40 (A6.02 (Ged Baru))
+Rabu, 10.00-11.40 (A6.02 (Ged Baru))
+Kamis, 13.00-14.40 (Lab A1.04+Lab A3.02 -Gabungan (Gd. Baru))
+Iis Afriyanti, S.Kom., M.Sc.
+16	Kelas: DDP 1 E	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10.00-11.40 (A6.08 (Ged Baru))
+Rabu, 10.00-11.40 (A6.08 (Ged Baru))
+Kamis, 13.00-14.40 (Lab.1101/1103 --- PC 46 (Gd Lama))
+Dr.rer.nat. Fariz Darari, S.Kom., M.Sc.
+17	Kelas: DDP 1 F	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13:00-14:40 (A6.09 (Ged Baru))
+Rabu, 14:00-15:40 (A6.09 (Ged Baru))
+Kamis, 15:00-16:40 (Lab.1107/1109 --- PC 34 (Gd Lama))
+Lulu Ilmaknun Qurotaini, M.DataSc
+Ibad Rahadian Saladdin, S.Kom., M.T.I.
+18	Kelas: DDP 1 G	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13:00-14:40 (A6.01 (Ged Baru))
+Rabu, 14:00-15:40 (A6.01 (Ged Baru))
+Kamis, 15:00-16:40 (Lab A1.01+Lab A1.02 - Gabungan (Gd Baru))
+Alfan Farizki Wicaksono, S.T., M.Sc., Ph.D.
+Muhammad Febrian Rachmadi, S.Kom., M.Sc., Ph.D.
+19	Kelas: DDP 1 H	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10:00-11:40 (A6.01 (Ged Baru))
+Rabu, 10:00-11:40 (A6.01 (Ged Baru))
+Kamis, 16:00-17:40 (Lab A1.04+Lab A3.02 -Gabungan (Gd. Baru))
+Lulu Ilmaknun Qurotaini, M.DataSc
+Ichlasul Affan, S.Kom., M.Kom.
+20	Kelas: DDP 1 I	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13:00-14:40 (A3.06 (Ged Baru))
+Rabu, 14:00-15:40 (A3.06 (Ged Baru))
+Kamis, 15:00-16:40 (Lab A1.03 (Ged Baru))
+Ilma Alpha Mannix, M.Kom.
+CSIE604160 - E-Dagang (3 SKS, Term 2); Kurikulum 06.00.12.01-2024
+21	Kelas: E-Dagang A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13:00-14:40 (A6.10 (Ged Baru))
+Jumat, 16:00-16:50 (A3.54 (Ged Baru))
+Shabrina Salsabila Kurniawan, M.Kom.
+Dr. Yekti Wirani, S.T., M.T.I.
+22	Kelas: E-Dagang B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13:00-14:40 (A5.51 (Ged Baru))
+Rabu, 14:00-14:50 (A5.51 (Ged Baru))
+Shabrina Salsabila Kurniawan, M.Kom.
+Imairi Eitiveni, S.Kom., M.Kom., Ph.D.
+CSIM603154 - Jaringan Komunikasi dan Data (4 SKS, Term 1); Kurikulum 06.00.12.01-2024
+23	Kelas: Jarkomdat A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10:00-11:40 (A2.01 (Auditorium Ged baru))
+Rabu, 10:00-11:40 (Lab A1.01+Lab A1.02+ Lab A1.03- Gabungan)
+Jumat, 08:00-08:50 (A2.01 (Auditorium Ged baru))
+Dr. Ari Wibisono, S.Kom., M.Kom.
+24	Kelas: Jarkomdat B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10:00-11:40 (A2.01 (Auditorium Ged Baru-1))
+Rabu, 10:00-11:40 (Lab A1.04+Lab A3.02 -Gabungan (Gd. Baru))
+Jumat, 08:00-08:50 (A2.01 (Auditorium Ged Baru-1))
+Ibad Rahadian Saladdin, S.Kom., M.T.I.
+CSGE601012 - Kalkulus 1 (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+25	Kelas: Kalkulus 1 A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10:00-11:40 (A1.51 (Ged Baru))
+Selasa, 16:00-16:50 (A1.51 (Ged Baru))
+Kamis, 10:00-10:50 (A1.51 (Ged Baru))
+Aruni Yasmin Azizah, S.Kom., M.Comp.Sc
+Vektor Dewanto, S.T., M.Eng., Ph.D.
+26	Kelas: Kalkulus 1 B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13:00-14:40 (A3.06 (Ged Baru))
+Selasa, 16:00-16:50 (A3.06 (Ged Baru))
+Kamis, 11:00-11:50 (A3.06 (Ged Baru))
+Dr.-Ing. Ikhsanul Habibie, S.Kom., M.Sc.
+27	Kelas: Kalkulus 1 C	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13.00-14.40 (A2.51 (Ged Baru))
+Selasa, 16.00-16.50 (A2.51 (Ged Baru))
+Kamis, 11.00-11.50 (A2.51 (Ged Baru))
+Prof. Heru Suhartanto, M.Sc., Ph.D.
+28	Kelas: Kalkulus 1 D	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13:00-14:50 (A7.13 (Ged Baru))
+Selasa, 16:00-16:50 (A7.13 (Ged Baru))
+Kamis, 11:00-11:50 (A7.13 (Ged Baru))
+Vektor Dewanto, S.T., M.Eng., Ph.D.
+29	Kelas: Kalkulus 1 E	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10.00-11.40 (A2.51 (Ged Baru))
+Selasa, 16.00-16.50 (A3.05 (Ged Baru))
+Kamis, 10.00-10.50 (A2.51 (Ged Baru))
+Prof. Heru Suhartanto, M.Sc., Ph.D.
+30	Kelas: Kalkulus 1 F	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13:00-14:40 (A1.51 (Ged Baru))
+Selasa, 16:00-16:50 (A2.07 (Ged baru))
+Kamis, 11:00-11:50 (A1.51 (Ged Baru))
+Aruni Yasmin Azizah, S.Kom., M.Comp.Sc
+31	Kelas: Kalkulus 1 G	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10:00-11:40 (A7.13 (Ged Baru))
+Selasa, 16:00-16:50 (A6.01 (Ged Baru))
+Kamis, 10:00-10:50 (A7.13 (Ged Baru))
+Muhammad Okky Ibrohim, S.Mat., M.Kom., Ph.D.
+32	Kelas: Kalkulus 1 H	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10:00-11:40 (A3.06 (Ged Baru))
+Selasa, 16:00-16:50 (A2.09 (Ged Baru))
+Kamis, 10:00-10:50 (A3.06 (Ged Baru))
+Dr.-Ing. Ikhsanul Habibie, S.Kom., M.Sc.
+CSGE603130 - Kecerdasan Artifisial & Sains Data Dasar (4 SKS, Term 2); Kurikulum 06.00.12.01-2024
+33	Kelas: KASDAD B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13:00-14:40 (A2.09 (Ged Baru))
+Rabu, 14:00-15:40 (A2.09 (Ged Baru))
+Dr. Siti Aminah, S.Kom., M.Kom.
+CSGE604097 - Kerja Praktik (6 SKS, Term 1); Kurikulum 06.00.12.01-2024
+34	Kelas: KP A	Indonesia	Kelas ini belum memiliki jadwal kuliah	
+Muhammad Okky Ibrohim, S.Mat., M.Kom., Ph.D.
+Jessica Naraiswari Arwidarasti, S.Kom., M.Kom.
+35	Kelas: KP B	Indonesia	Kelas ini belum memiliki jadwal kuliah	
+Iis Solichah, S.Kom., M.Kom., M.Comp.Sc
+Jessica Naraiswari Arwidarasti, S.Kom., M.Kom.
+CSIE604161 - Kesehatan Elektronik (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+36	Kelas: Kesehatan Elektronik	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Rabu, 15:00-16:40 (A6.10 (Ged Baru))
+Kamis, 10:00-10:50 (A2.08 (Ged Baru))
+Prof. Dr. Putu Wuri Handayani, S.Kom., M.Sc.
+CSGE614093 - Komputer & Masyarakat (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+37	Kelas: Komas A	Inggris	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10:00-11:40 (A3.05 (Ged Baru))
+Rabu, 10:00-10:50 (A3.05 (Ged Baru))
+Widijanto Satyo Nugroho, Ph.D.
+38	Kelas: Komas B	Inggris	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A3.05 (Ged Baru))
+Rabu, 08:00-08:50 (A3.05 (Ged Baru))
+Widijanto Satyo Nugroho, Ph.D.
+39	Kelas: Komas C	Inggris	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A2.09 (Ged Baru))
+Rabu, 08:00-08:50 (A2.09 (Ged Baru))
+Dr. Drs. R. Yugo Kartono Isal, M.Sc.
+40	Kelas: Komas D	Inggris	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10:00-11:40 (A2.09 (Ged Baru))
+Rabu, 10:00-10:50 (A2.09 (Ged Baru))
+Dr. Drs. R. Yugo Kartono Isal, M.Sc.
+CSIM601191 - Komunikasi Bisnis dan Teknis (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+41	Kelas: Kombistek A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 08.00-09.40 (A2.51 (Ged Baru))
+Kamis, 08.00-08.50 (A2.51 (Ged Baru))
+Shabrina Salsabila Kurniawan, M.Kom.
+Prof. Dr. Putu Wuri Handayani, S.Kom., M.Sc.
+42	Kelas: Kombistek B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 08:00-09:40 (A7.13 (Ged Baru))
+Kamis, 08:00-08:50 (A7.13 (Ged Baru))
+Larastri Kumaralalita, S.Kom., M.Sc., Ph.D.
+43	Kelas: Kombistek C	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Rabu, 08:00-09:40 (A7.13 (Ged Baru))
+Kamis, 09:00-09:50 (A7.13 (Ged Baru))
+Larastri Kumaralalita, S.Kom., M.Sc., Ph.D.
+44	Kelas: Kombistek D	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Rabu, 08.00-09.40 (A2.51 (Ged Baru))
+Kamis, 09.00-09.50 (A2.51 (Ged Baru))
+Shabrina Salsabila Kurniawan, M.Kom.
+CSIM601190 - Manajemen Bisnis (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+45	Kelas: Manajemen Bisnis A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10:00-11:40 (A7.13 (Ged Baru))
+Rabu, 11:00-11:50 (A7.13 (Ged Baru))
+Dr. Fatimah Azzahro, S.Kom., M.Kom., M.Sc.
+46	Kelas: Manajemen Bisnis B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10.00-11.40 (A2.51 (Ged Baru))
+Rabu, 11.00-11.50 (A2.51 (Ged Baru))
+Nandhita Zefania Maharani, M.Kom.
+Imairi Eitiveni, S.Kom., M.Kom., Ph.D.
+47	Kelas: Manajemen Bisnis C	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13:00-14:40 (A2.51 (Ged Baru))
+Rabu, 14:00-14:50 (A2.51 (Ged Baru))
+Dr. Fatimah Azzahro, S.Kom., M.Kom., M.Sc.
+Nandhita Zefania Maharani, M.Kom.
+48	Kelas: Manajemen Bisnis D	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13:00-14:40 (A7.13 (Ged Baru))
+Rabu, 14:00-14:50 (A7.13 (Ged Baru))
+Kamila Alifia Imanuddin, M.T.I.
+CSIE604163 - Manajemen Hubungan Pelanggan (3 SKS, Term 2); Kurikulum 06.00.12.01-2024
+49	Kelas: MHP A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 15:00-16:40 (A3.06 (Ged Baru))
+Kamis, 16:00-16:50 (A3.06 (Ged Baru))
+Annisa Monicha Sari, S.Kom., M.Kom.
+50	Kelas: MHP B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Rabu, 09:00-09:50 (A6.08 (Ged Baru))
+Jumat, 08:00-09:40 (A2.06 (Ged Baru) --- Lab Laptop)
+Dr. Yekti Wirani, S.T., M.T.I.
+CSIE604262 - Manajemen Proses Bisnis (3 SKS, Term 2); Kurikulum 06.00.12.01-2024
+51	Kelas: Manprobis	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13:00-14:40 (A2.09 (Ged Baru))
+Kamis, 13:00-13:50 (A2.09 (Ged Baru))
+Annisa Monicha Sari, S.Kom., M.Kom.
+CSIM602281 - Manajemen Proyek Teknologi Informasi (3 SKS, Term 2); Kurikulum 06.00.12.01-2024
+52	Kelas: Manpro TI	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 16.00-17.40 (A6.02 (Ged Baru))
+Jumat, 09.00-09.50 (A6.02 (Ged Baru))
+Dr. Ave Adriana Pinem, S.Kom., M.Kom.
+CSIM603182 - Manajemen Sistem Informasi (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+53	Kelas: MSI A	Indonesia	
+17/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 15:00-16:40 (A3.54 (Ged Baru))
+Kamis, 13:00-13:50 (A3.54 (Ged Baru))
+Dr. Widia Resti Fitriani, S.Kom., M.Kom.
+54	Kelas: MSI B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 15:00-16:40 (A2.07 (Ged baru))
+Kamis, 13:00-13:51 (A6.07 (Ged Baru))
+Dr. Alex Ferdinansyah, S.Kom., M.Kom.
+CSGE601010 - Matematika Diskret 1 (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+55	Kelas: MatDis 1-A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10.00-11.40 (A3.05 (Ged Baru))
+Kamis, 10.00-10.50 (A3.05 (Ged Baru))
+Jumat, 08.00-08.50 (A3.05 (Ged Baru))
+Dr. Dina Chahyati, S.Kom., M.Kom.
+56	Kelas: MatDis 1-B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13.00-14.40 (A3.54 (Ged Baru))
+Kamis, 11.00-11.50 (A3.54 (Ged Baru))
+Jumat, 08.00-09.50 (A3.54 (Ged Baru))
+Ari Saptawijaya, S.Kom., M.Sc., Ph.D.
+57	Kelas: MatDis 1-C	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10.00-11.40 (A5.03 (Ged Baru))
+Kamis, 10.00-10.50 (A5.03 (Ged Baru))
+Jumat, 08.00-08.50 (A6.08 (Ged Baru))
+Dr. Tusty Nadia Maghfira, S.Kom., M.Kom.
+58	Kelas: MatDis 1-D	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10.00-11.40 (A3.54 (Ged Baru))
+Kamis, 10.00-10.50 (A3.54 (Ged Baru))
+Jumat, 08.00-08.50 (A6.02 (Ged Baru))
+Arlisa Yuliawati, S.Kom., M.Kom.
+59	Kelas: MatDis 1-E	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10.00-11.40 (A5.51 (Ged Baru))
+Kamis, 10.00-10.50 (A5.51 (Ged Baru))
+Jumat, 08.00-08.50 (A5.51 (Ged Baru))
+Dr. Ika Alfina, S.Kom., M.Kom.
+60	Kelas: MatDis 1-F	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13.00-14.40 (A5.51 (Ged Baru))
+Kamis, 11.00-11.50 (A5.51 (Ged Baru))
+Jumat, 08.00-08.50 (A6.10 (Ged Baru))
+Dr. Ika Alfina, S.Kom., M.Kom.
+61	Kelas: MatDis 1-G	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13.00-14.40 (A3.05 (Ged Baru))
+Kamis, 11.00-11.50 (A3.05 (Ged Baru))
+Jumat, 08.00-08.50 (A6.01 (Ged Baru))
+Dr. Dina Chahyati, S.Kom., M.Kom.
+62	Kelas: MatDis 1-H	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13.00-14.40 (A5.03 (Ged Baru))
+Kamis, 11.00-11.50 (A5.03 (Ged Baru))
+Jumat, 08.00-08.50 (A6.09 (Ged Baru))
+Dr. Tusty Nadia Maghfira, S.Kom., M.Kom.
+CSGE603091 - Metodologi Penelitian & Penulisan Ilmiah (3 SKS, Term 2); Kurikulum 06.00.12.01-2024
+63	Kelas: MPPI A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10.00-11.40 (A6.09 (Ged Baru))
+Kamis, 11.00-11.50 (A6.01 (Ged Baru))
+Prof. Dr. Putu Wuri Handayani, S.Kom., M.Sc.
+64	Kelas: MPPI B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Rabu, 15.00-16.40 (A1.10 (Ged Baru))
+Kamis, 10.00-10.50 (A6.12 (Ged Baru))
+Dr. Yova Ruldeviyani, S.Kom., M.Kom.
+Dr. Yekti Wirani, S.T., M.T.I.
+UIGE600004 - MPK Agama (2 SKS, Term 1); Kurikulum 06.00.12.01-2024
+65	Kelas: Islam-Fasilkom A	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A6.07 (Ged Baru))
+Dr. Eneng Ervi Siti Zahroh Zidni, M.Si.
+66	Kelas: Islam-Fasilkom B	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A6.08 (Ged Baru))
+Moch. Musoffa, M.H.
+67	Kelas: Islam-Fasilkom C	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A3.06 (Ged Baru))
+Muhammad Yusuf, M.Si.
+68	Kelas: Islam-Fasilkom D	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A2.08 (Ged Baru))
+Soraya, M.Hum.
+69	Kelas: Islam-Fasilkom E	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A6.09 (Ged Baru))
+Dr. Subur Wijaya, M.Pd.
+70	Kelas: Islam-Fasilkom F	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A7.13 (Ged Baru))
+Taufiq Nur Azis, M.Pd.
+71	Kelas: Islam-Fasilkom G	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A2.51 (Ged Baru))
+Ulin Nuha, M.A.
+72	Kelas: Islam-Fasilkom H	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A6.01 (Ged Baru))
+Chairul Anam, S.Ag., S.H., M.H.
+73	Kelas: Islam-Fasilkom I	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A5.03 (Ged Baru))
+Sardi Mustaupa, M.M.
+74	Kelas: Islam-Fasilkom J	Indonesia	
+24/08/2026 - 18/12/2026
+Senin, 08:00-09:40 (A3.54 (Ged Baru))
+Dr. Iryansyah
+CSCE604180 - Pemasaran Media Digital (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+75	Kelas: PMD	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 10:00-11:40 (A6.11 (Ged Baru))
+Kamis, 16:00-16:50 (A6.12 (Ged Baru))
+Hana Fitriani, S.Kom., M.Sc.
+CSIE604279 - Pembangunan TIK untuk Negara Berkembang (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+76	Kelas: ICTD A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Rabu, 08:00-09:40 (A2.08 (Ged Baru))
+Kamis, 13:00-13:50 (A3.06 (Ged Baru))
+Nandhita Zefania Maharani, M.Kom.
+77	Kelas: ICTD B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Kamis, 08:00-09:40 (A6.11 (Ged Baru))
+Jumat, 10:00-10:50 (A6.11 (Ged Baru))
+Nandhita Zefania Maharani, M.Kom.
+Betty Purwandari, S.Kom., M.Sc., Ph.D.
+CSIM602155 - Pengantar Sistem Operasi (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+78	Kelas: PSO A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13.00-14.40 (A2.01 (Auditorium Ged baru))
+Rabu, 15.00-15.50 (A2.01 (Auditorium Ged baru))
+Heri Kurniawan, S.Kom., M.Kom.
+79	Kelas: PSO B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 13:00-14:40 (A2.01 (Auditorium Ged Baru-1))
+Rabu, 15:00-15:50 (A2.01 (Auditorium Ged Baru-1))
+Heri Kurniawan, S.Kom., M.Kom.
+80	Kelas: PSO C	Indonesia	
+24/08/2026 - 11/12/2026
+24/08/2026 - 11/12/2026
+Senin, 13:00-14:40 (A2.06 (Ged Baru) --- Lab Laptop)
+Rabu, 15:00-15:50 (A2.06 (Ged Baru) --- Lab Laptop)
+Drs. Lim Yohanes Stefanus, M.Math, Ph.D.
+CSIM102113 - Pengantar Statistika (4 SKS, Term 1); Kurikulum 06.00.12.01-2024
+81	Kelas: Pengstat A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 08.00-09.40 (A6.12 (Ged Baru))
+Rabu, 08.00-09.40 (A6.12 (Ged Baru))
+Kamis, 16.00-17.40 (A1.51 (Ged Baru))
+Dr. Fatimah Azzahro, S.Kom., M.Kom., M.Sc.
+82	Kelas: Pengstat B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10.00-11.40 (A5.03 (Ged Baru))
+Rabu, 10.00-11.40 (A5.03 (Ged Baru))
+Kamis, 16.00-17.40 (A5.03 (Ged Baru))
+Dr. Siti Aminah, S.Kom., M.Kom.
+Dr. Nabila Clydea Harahap, S.Kom., M.Kom.
+83	Kelas: Pengstat C	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10.00-11.40 (A5.51 (Ged Baru))
+Rabu, 10.00-11.40 (A5.51 (Ged Baru))
+Kamis, 16.00-17.40 (A5.51 (Ged Baru))
+Kamila Alifia Imanuddin, M.T.I.
+Prof. Dr. Achmad Nizar Hidayanto, S.Kom., M.Kom.
+84	Kelas: Pengstat D	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10:00-11:40 (A6.09 (Ged Baru))
+Rabu, 10:00-11:40 (A6.09 (Ged Baru))
+Kamis, 16:00-17:40 (A6.09 (Ged Baru))
+Larastri Kumaralalita, S.Kom., M.Sc., Ph.D.
+CSIE604273 - Pengelolaan Data Besar (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+85	Kelas: PDB	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 10:00-11:40 (A3.54 (Ged Baru))
+Rabu, 10:00-10:50 (A3.54 (Ged Baru))
+Ir. Wahyu Catur Wibowo, M.Sc., Ph.D., IPU
+APRINALDI, S.Kom., M.Kom., Ph.D.
+CSCE604278 - Pengelolaan Produk Digital (3 SKS, Term 2); Kurikulum 06.00.12.01-2024
+86	Kelas: PPD A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 15:00-16:40 (A1.51 (Ged Baru))
+Rabu, 11:00-11:50 (A2.09 (Ged Baru))
+Hana Fitriani, S.Kom., M.Sc.
+87	Kelas: PPD B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 15:00-15:50 (A3.06 (Ged Baru))
+Kamis, 14:00-15:40 (A3.06 (Ged Baru))
+Puspa Indahati Sandhyaduhita, S.T., M.Sc., Ph.D.
+88	Kelas: PPD C	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Senin, 14:00-14:50 (A1.51 (Ged Baru))
+Kamis, 14:00-15:40 (A6.09 (Ged Baru))
+Bob Hardian, S.T., M.Kom., Ph.D.
+CSIM603229 - Proyek Pengembangan Sistem Informasi (6 SKS, Term 2); Kurikulum 06.00.12.01-2024
+89	Kelas: Propensi A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 13:00-15:00 (A6.01 (Ged Baru))
+Kamis, 13:00-15:00 (A6.01 (Ged Baru))
+Hana Fitriani, S.Kom., M.Sc.
+Dr. Nabila Clydea Harahap, S.Kom., M.Kom.
+CSIE604285 - Sistem Informasi Sumber Daya Manusia (3 SKS, Term 1); Kurikulum 06.00.12.01-2024
+90	Kelas: SISDM A	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 16:00-16:50 (A6.08 (Ged Baru))
+Jumat, 15:00-16:40 (A6.08 (Ged Baru))
+Annisa Monicha Sari, S.Kom., M.Kom.
+91	Kelas: SISDM B	Indonesia	
+24/08/2026 - 18/12/2026
+24/08/2026 - 18/12/2026
+Selasa, 16:00-16:50 (A6.10 (Ged Baru))
+Jumat, 15:00-16:40 (A6.10 (Ged Baru))
+Kamila Alifia Imanuddin, M.T.I.
+CSGE604099 - Tugas Akhir (TA) Penelitian Individu (6 SKS, Term 2); Kurikulum 06.00.12.01-2024
+92	Kelas: Tugas Akhir (TA)	Mata Kuliah Spesial
+CSGE604098 - Tugas Akhir (TA) Proyek Kelompok (4 SKS, Term 2); Kurikulum 06.00.12.01-2024
+93	Kelas: Tugas Akhir (TA)	Mata Kuliah Spesial

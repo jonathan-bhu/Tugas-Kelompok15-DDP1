@@ -50,7 +50,30 @@ def init_db():
                 created_at TEXT NOT NULL
             )
         """)
-
+       
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS room_schedules (
+                room_code TEXT PRIMARY KEY,
+                building TEXT NOT NULL,
+                floor TEXT NOT NULL,
+                schedule TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )
+        """)
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS class_schedules (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                course_code TEXT NOT NULL,
+                course_name TEXT NOT NULL,
+                class_name TEXT NOT NULL,
+                start_date TEXT NOT NULL,
+                end_date TEXT NOT NULL,
+                day TEXT NOT NULL,
+                start_time TEXT NOT NULL,
+                end_time TEXT NOT NULL,
+                room TEXT NOT NULL
+            )
+        """)
         conn.commit()
 
 # ==========================================
@@ -164,9 +187,181 @@ def get_reaction_counts(area_name):
         counts[row["reaction_type"]] = row["total"]
 
     return counts
+# ==========================================
+# 8. IMPORT SLCM CLASS SCHEDULES
+# ==========================================
+
+def import_class_schedules(schedules):
+    with get_connection() as conn:
+        conn.execute("DELETE FROM class_schedules")
+
+        for item in schedules:
+            conn.execute("""
+                INSERT INTO class_schedules (
+                    course_code,
+                    course_name,
+                    class_name,
+                    start_date,
+                    end_date,
+                    day,
+                    start_time,
+                    end_time,
+                    room
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """, (
+                item["course_code"],
+                item["course_name"],
+                item["class_name"],
+                item["start_date"],
+                item["end_date"],
+                item["day"],
+                item["start_time"],
+                item["end_time"],
+                item["room"]
+            ))
+
+        conn.commit()
+
+    return len(schedules)
+    
+def get_room_status(room_code):
+    # with get_connection() as conn:
+    #     data = conn.execute("""
+    #         SELECT day, start_time, end_time, room, course_name
+    #         FROM class_schedules
+    #         WHERE room LIKE ?
+    #     """, (f"{room_code}%",)).fetchall()
+
+    # print("JADWAL RUANGAN:", [dict(row) for row in data])
+    from datetime import datetime
+
+    now = datetime.now(ZoneInfo("Asia/Jakarta"))
+
+    hari_ini = [
+        "Senin", "Selasa", "Rabu", "Kamis",
+        "Jumat", "Sabtu", "Minggu"
+    ][now.weekday()]
+
+    tanggal_ini = now.date()
+    waktu_sekarang = now.time()
+
+    with get_connection() as conn:
+        schedules = conn.execute("""
+            SELECT *
+            FROM class_schedules
+            WHERE room LIKE ?
+            AND day = ?
+        """, (f"{room_code}%", hari_ini)).fetchall()
+
+    for schedule in schedules:
+        mulai = datetime.strptime(
+            schedule["start_date"], "%d/%m/%Y"
+        ).date()
+
+        selesai = datetime.strptime(
+            schedule["end_date"], "%d/%m/%Y"
+        ).date()
+
+        jam_mulai = datetime.strptime(
+            schedule["start_time"], "%H:%M"
+        ).time()
+
+        jam_selesai = datetime.strptime(
+            schedule["end_time"], "%H:%M"
+        ).time()
+
+        if (
+            mulai <= tanggal_ini <= selesai
+            and jam_mulai <= waktu_sekarang < jam_selesai
+        ):
+            return {
+                "status": "Occupied",
+                "course": schedule["course_name"],
+                "class": schedule["class_name"],
+                "end_time": schedule["end_time"]
+            }
+
+    return {
+        "status": "Available",
+        "course": None,
+        "class": None,
+        "end_time": None
+    }
+
+def get_room_daily_schedule(room_code):
+    now = datetime.now(ZoneInfo("Asia/Jakarta"))
+
+    hari_ini = [
+        "Senin", "Selasa", "Rabu", "Kamis",
+        "Jumat", "Sabtu", "Minggu"
+    ][now.weekday()]
+
+    tanggal_ini = now.date()
+
+    with get_connection() as conn:
+        schedules = conn.execute("""
+            SELECT *
+            FROM class_schedules
+            WHERE room LIKE ?
+            AND day = ?
+            ORDER BY start_time ASC
+        """, (f"{room_code}%", hari_ini)).fetchall()
+
+    hasil = []
+
+    for schedule in schedules:
+        mulai = datetime.strptime(
+            schedule["start_date"], "%d/%m/%Y"
+        ).date()
+
+        selesai = datetime.strptime(
+            schedule["end_date"], "%d/%m/%Y"
+        ).date()
+
+        if mulai <= tanggal_ini <= selesai:
+            hasil.append(dict(schedule))
+
+    return hasil
+
+def get_next_class(room_code):
+    now = datetime.now(ZoneInfo("Asia/Jakarta"))
+    schedules = get_room_daily_schedule(room_code)
+
+    for schedule in schedules:
+        jam_mulai = datetime.strptime(
+            schedule["start_time"], "%H:%M"
+        ).time()
+
+        if jam_mulai > now.time():
+            return {
+                "course": schedule["course_name"],
+                "start_time": schedule["start_time"]
+            }
+
+    return None
+
+
+def get_all_rooms():
+    with get_connection() as conn:
+        rooms = conn.execute("""
+            SELECT DISTINCT room
+            FROM class_schedules
+            WHERE room IS NOT NULL
+            ORDER BY room ASC
+        """).fetchall()
+
+    return [row["room"] for row in rooms]
+
+def get_room_code(room_name):
+    if room_name.startswith("Lab"):
+        return room_name.split(" --- ")[0].strip()
+
+    return room_name.split(" (")[0].strip()
+
 
 # ==========================================
-# 8. RUN DATABASE
+# 9. RUN DATABASE
 # ==========================================
 
 if __name__ == "__main__":
