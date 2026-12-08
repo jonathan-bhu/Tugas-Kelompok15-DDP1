@@ -339,7 +339,7 @@ div[data-baseweb="select"]:focus-within,
 [data-testid="stSelectbox"] .react-aria-ComboBox[data-open] > div[role="group"],
 [data-testid="stMultiSelect"] div[role="group"]:focus-within,
 [data-testid="stMultiSelect"] div[role="group"][data-focus-within],
-[data-testid="stMultiSelect"] .react-aria-ComboBox[data-open] > div[role="group"] {
+[data-testid="stMultiSelect"] .react-aria-ComboBox[d    ata-open] > div[role="group"] {
     background: linear-gradient(135deg, rgba(20,34,60,.74), rgba(10,18,34,.88)) !important;
     border-color: #5CE1FF !important;
     transform: translateY(-1.5px) !important;
@@ -687,13 +687,25 @@ def room_dialog(code):
 
     rows = ""
 
+    
+    
     for item in schedules:
+        is_current = (
+            status["status"] == "Occupied"
+            and item["course_name"] == status["course"]
+            and item["class_name"] == status["class"]
+        )
+
+        marker = ' <strong>· NOW</strong>' if is_current else ''
+
         rows += (
             f'<div class="tr">'
             f'<span class="mono-code">{item["start_time"]}–{item["end_time"]}</span>'
-            f'<span>{item["course_name"]} · {item["class_name"]}</span>'
+            f'<span>{item["course_name"]} · {item["class_name"]}{marker}</span>'
             f'</div>'
         )
+
+
 
     if not rows:
         rows = '<div class="tr">Tidak ada jadwal kuliah hari ini.</div>'
@@ -705,6 +717,9 @@ def room_dialog(code):
         f'{"Open now" if status["status"] == "Available" else "In class"}'
         f'</span></div>'
         f'<div class="rm">{r["b"]} · {r["f"]}</div>'
+        f'<div class="lb">'
+        f'{"Kelas selesai pukul " + status["end_time"] if status["status"] == "Occupied" else "Ruangan sedang tidak digunakan."}'
+        f'</div>'
         f'<div class="lb">Today · SLCM timetable</div>'
         f'{rows}'
     )
